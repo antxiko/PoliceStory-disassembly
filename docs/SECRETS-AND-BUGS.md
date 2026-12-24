@@ -57,13 +57,13 @@ And **6,912 repeated bytes**: a fifth of the ROM is a copy of another part, and 
 
 *And three more drawings nobody uses.*
 
-## A missing dot
+## The dump with a missing dot
 
 ![the changed byte](imagenes/byte_54D9.png)
 
-*On the left, ours; on the right, the others.*
+*On the left, the cartridge; on the right, the dump with the dot missing.*
 
-The dump on this site **is missing a green dot** on the trousers of the white-haired enemy. It is a single byte, at 0x54D9, and changes nothing else. All the other copies we looked at, nine in all, have it. So ours is almost certainly the damaged one.
+There is a dump going round, marked [!], that **is missing a green dot** on the trousers of the white-haired enemy. It is a single byte, at 0x54D9, and changes nothing else. The other nine copies we looked at have it, so that one is almost certainly the damaged one. This site was first made from it; now it uses the one with the dot, marked (JP).
 
 ## The copies
 

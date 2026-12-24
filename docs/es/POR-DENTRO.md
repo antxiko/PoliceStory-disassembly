@@ -2,7 +2,7 @@
 
 ## Rehacer la ROM
 
-La imagen no se distribuye. Con la tuya en la raíz como `policestory.rom` (32.768 bytes, sha1 `cdaf507dba4a48b5c98850a96f61f6d2e8464e00`):
+La imagen no se distribuye. Con la tuya en la raíz como `policestory.rom` (32.768 bytes, sha1 `835b3e2bae1d680d7050ce188c617fbcfb326eb3`):
 
     make comprueba    # el sha256 del volcado
     make              # trazado, listado, reensamblado byte a byte y comprobaciones

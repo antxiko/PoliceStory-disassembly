@@ -16,7 +16,7 @@ The site: <https://antxiko.github.io/PoliceStory-disassembly/>
 
 ## Rebuilding it
 
-The image of the original is not distributed. Put yours in the root as `policestory.rom` (sha1 `cdaf507d...`) and run `make`. The details are in [UNDER THE HOOD](docs/UNDER-THE-HOOD.md).
+The image of the original is not distributed. Put yours in the root as `policestory.rom` (sha1 `835b3e2b...`) and run `make`. The details are in [UNDER THE HOOD](docs/UNDER-THE-HOOD.md).
 
 ## Legal
 

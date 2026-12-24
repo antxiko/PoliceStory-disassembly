@@ -16,7 +16,7 @@ La web: <https://antxiko.github.io/PoliceStory-disassembly/es/>
 
 ## Rehacerlo
 
-La imagen del original no se distribuye. Pon la tuya en la raíz como `policestory.rom` (sha1 `cdaf507d...`) y ejecuta `make`. Los detalles están en [POR DENTRO](docs/es/POR-DENTRO.md).
+La imagen del original no se distribuye. Pon la tuya en la raíz como `policestory.rom` (sha1 `835b3e2b...`) y ejecuta `make`. Los detalles están en [POR DENTRO](docs/es/POR-DENTRO.md).
 
 ## Legal
 

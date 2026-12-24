@@ -2,7 +2,7 @@
 
 ## Rebuilding the ROM
 
-The image is not distributed. With yours in the root as `policestory.rom` (32,768 bytes, sha1 `cdaf507dba4a48b5c98850a96f61f6d2e8464e00`):
+The image is not distributed. With yours in the root as `policestory.rom` (32,768 bytes, sha1 `835b3e2bae1d680d7050ce188c617fbcfb326eb3`):
 
     make comprueba    # the sha256 of the dump
     make              # trace, listing, byte for byte rebuild and checks

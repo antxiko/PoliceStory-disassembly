@@ -5,7 +5,7 @@ NOMBRE = 'The Police Story'
 EDITOR = 'Pony'
 ANIO = 1985
 REPOSITORIO = 'https://github.com/antxiko/PoliceStory-disassembly'
-SHA1 = 'cdaf507dba4a48b5c98850a96f61f6d2e8464e00'
+SHA1 = '835b3e2bae1d680d7050ce188c617fbcfb326eb3'
 TAM = 32768
 CODIGO = 6407
 DATOS = 26361
@@ -31,7 +31,7 @@ PORTADA = {'es': {'titulo': 'The Police Story - desensamblado comentado',
                  'con su plano</b>, los once enemigos y la partida que los pasa todos. Y sus secretos: <b>cuatro trampas de '
                  'teclado</b>, <b>un edificio que no se puede acabar sin paraguas</b> y un trozo del programa original que se '
                  'qued&oacute; dentro.',
-        'ficha': ['Pony - <b>(c) 1985</b>', 'firma <b>T. Otsuka</b>', '<b>32 KB</b>', '<b>MSX</b>', 'Volcado <b>cdaf507d...</b>'],
+        'ficha': ['Pony - <b>(c) 1985</b>', 'firma <b>T. Otsuka</b>', '<b>32 KB</b>', '<b>MSX</b>', 'Volcado <b>835b3e2b...</b>'],
         'aviso': '<b>Aqu&iacute; no hay capturas de otro emulador.</b> Cada imagen sale de <b>leer la ROM</b> o de '
                  '<b>ejecutarla</b> en un emulador nuestro, y las partidas est&aacute;n jugadas con las teclas.'},
  'en': {'titulo': 'The Police Story - commented disassembly',
@@ -42,7 +42,7 @@ PORTADA = {'es': {'titulo': 'The Police Story - desensamblado comentado',
                   'signed by <b>T. Otsuka</b>',
                   '<b>32 KB</b>',
                   '<b>MSX</b>',
-                  'Dump <b>cdaf507d...</b>'],
+                  'Dump <b>835b3e2b...</b>'],
         'aviso': '<b>There are no screenshots from another emulator here.</b> Every picture comes from <b>reading the ROM</b> or '
                  '<b>running it</b> on an emulator of ours, and the games are played with the keys.'}}
 

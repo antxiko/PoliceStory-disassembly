@@ -44,7 +44,7 @@ def alcanza(e, agujero):
 
 class Listado(unittest.TestCase):
     def test_la_rom(self):
-        self.assertEqual(hashlib.sha256(F.ROM).hexdigest(), "24a28256c95f1165fafc52f8ca133114fd41230a11288924c9d2edaea0552019")
+        self.assertEqual(hashlib.sha256(F.ROM).hexdigest(), "498246ac811ae67575efebf0fa81aa439db8ff8df86930d9655ce8bfd45b8f44")
         self.assertEqual((F.ROM[:2], F.W(0x4002)), (b"AB", 0x401E))
 
     def test_mitad_comentada(self):
@@ -134,7 +134,7 @@ class Datos(unittest.TestCase):
         self.assertEqual([p[1] >> 2 for p in pasos], [63, 63, 0, 1, 1, 1, 0, 63])
 
     def test_el_byte_54D9(self):
-        self.assertEqual(F.B(0x54D9), b"\x00")
+        self.assertEqual(F.B(0x54D9), b"\x80")
         self.assertEqual(divmod(0x54D9 - 0x4100, 192), (0x1A, 89))     # figura 1A, cuarta fila de patrones, tercera casilla, linea 1
 
 

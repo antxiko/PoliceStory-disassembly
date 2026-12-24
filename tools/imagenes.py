@@ -245,12 +245,12 @@ def todas(carpeta):
     p.sprite(15, 40, 8, 1, 0x31)
     p.sprite(15, 64, 8, 2, 0x34)
     g(corta(p, (0, 0, 88, 32)), "sin_uso.png")
-    # el byte 0x54D9: un punto del pantalon del tipo 7
+    # el byte 0x54D9: un punto del pantalon del tipo 7; en el volcado [!] vale 0 y el punto falta
     a = enemigo(7, 0x1A)
     b = enemigo(7, 0x1A)
     q = (7 << 8) + 8 * 8 + 1
     assert b.v[q] == F.B(0x54D9)[0]
-    b.v[q] = 0x80
+    b.v[q] = 0x00
     g(une([corta(x, (48, 32, 72, 64), 8) for x in (a, b)], 16), "byte_54D9.png")
 
 

@@ -57,13 +57,13 @@ Y **6.912 bytes repetidos**: una quinta parte de la ROM es una copia de otra par
 
 *Y tres dibujos más que nadie usa.*
 
-## Un punto que falta
+## El volcado al que le falta un punto
 
 ![el byte cambiado](../imagenes/byte_54D9.png)
 
-*A la izquierda, el nuestro; a la derecha, los demás.*
+*A la izquierda, el cartucho; a la derecha, el volcado con el punto borrado.*
 
-Al volcado de esta web **le falta un punto verde** en el pantalón del enemigo del pelo blanco. Es un solo byte, en 0x54D9, y no cambia nada más. Todas las demás copias que hemos mirado, nueve en total, lo llevan. Así que el nuestro es casi seguro el estropeado.
+Circula un volcado, marcado [!], al que **le falta un punto verde** en el pantalón del enemigo del pelo blanco. Es un solo byte, en 0x54D9, y no cambia nada más. Las otras nueve copias que hemos mirado lo llevan, así que aquel es casi seguro el estropeado. Esta web empezó hecha sobre él; ahora usa el que tiene el punto, el marcado (JP).
 
 ## Las copias
 

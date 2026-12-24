@@ -9,7 +9,7 @@
 
 JUEGO  = policestory
 ROM    = $(JUEGO).rom
-SHA    = 24a28256c95f1165fafc52f8ca133114fd41230a11288924c9d2edaea0552019
+SHA    = 498246ac811ae67575efebf0fa81aa439db8ff8df86930d9655ce8bfd45b8f44
 SRC    = src
 WORK   = work
 W      = $(WORK)
