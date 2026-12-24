@@ -1,0 +1,2157 @@
+D 0x4000 0x401E cabecera "AB" y la direccion de INIT (0x401E); lo demas, ceros
+F 0x4000 2,w1,8
+B 0x401E ===== ARRANQUE =====
+L 0x401E init INIT: la BIOS salta aqui con el cartucho puesto solo de 0x4000 a 0x7FFF
+C 0x401E sin interrupciones mientras se cambia la memoria
+C 0x401F que ranura hay en cada pagina
+C 0x4022 los bits 2 y 3, la de la pagina 1:
+C 0x4023 la ranura del cartucho
+C 0x4024 de 0 a 3
+C 0x4029 EXPTBL: que ranuras estan ampliadas
+C 0x402D bit 7: esta lo esta
+C 0x402E no hay subranuras
+C 0x4031 la ranura, con la marca de ampliada
+C 0x4032 SLTTBL esta cuatro bytes detras
+C 0x4036 lo escrito en su registro de subranuras
+C 0x4037 la subranura de la pagina 1
+C 0x4039 junto con la ranura
+L 0x403A pon_pagina_2
+C 0x403A de 0x8000 a 0xBFFF
+C 0x403D pone ahi el mismo cartucho
+C 0x4040 al programa, que esta casi entero en la segunda mitad
+D 0x4043 0x4100 hueco Ceros
+D 0x4100 0x6440 figuras 47 dibujos de 24 x 32: 4 filas de 24 patrones y 4 de 24 colores (192 bytes). 0 la puerta, 01-1B los enemigos de pie, 1C-22 cayendo, 23-2A los animales, 2B el chispazo, 2C-2E el dragon del atico
+F 0x4100 24
+D 0x6440 0x6500 hueco Ceros
+D 0x6500 0x8000 copia_sobrante Los mismos 6.912 bytes que hay de 0xA500 a 0xBFFF, uno por uno. No los lee nadie
+F 0x6500 32
+D 0x8000 0x8100 hueco Ceros
+B 0x8100 ===== EL PROGRAMA =====
+B 0x8100 Las variables: 0xF000 el azar; F002, dibujar en espejo; F008 el record; F010 los puntos (en pantalla, con dos ceros detras); F016 el edificio.
+B 0x8100 F018 la fuerza y F019 su tope; F020 las plantas del edificio; F021 y F022, en que planta y en que sala esta Jackie.
+B 0x8100 Jackie: F023 la Y, en puntos; F024 la X, en pasos de cuatro puntos; F025 0 si mira a la derecha; F026 y F027 lo que se mueve en Y y en X.
+B 0x8100 F028 lo que lleva: bits 0 a 4, las cinco cosas; 5 y 6, los tesoros; 7, la gorra. F029 a F02C, donde esta la gorra si se le ha caido.
+B 0x8100 F02D a F030, las dos salas unidas por el agujero del techo; F032 es la demostracion; F040 cuenta cuadros y F041 vueltas del juego.
+B 0x8100 F042 el color de la pared; F043 las salidas de la sala; F044 la postura de Jackie; F045 su altura sobre el suelo (negativa); F046 el impulso del salto.
+B 0x8100 F049 los enemigos que quedan; F04C, si es el atico; F04F a F051, la cosa que hay en la sala y donde.
+B 0x8100 F100: los enemigos, ocho bytes cada uno y un FF al final: tipo, estado, columna, fila, paso en X, paso en Y, reloj y golpes que aguanta. Las casillas son de 8 puntos.
+C 0x8100 al arranque de verdad
+L 0x8103 enciende_pantalla
+C 0x8103 registro 0: SCREEN 2
+C 0x8109 registro 1: pantalla encendida, interrupciones y sprites de 16 x 16
+L 0x810F apaga_pantalla
+C 0x810F registro 0: SCREEN 2
+C 0x8115 registro 1: lo mismo, con la pantalla apagada
+B 0x811B ===== COGER COSAS =====
+L 0x811B coge_en_puntos No la llama nadie: la misma cuenta con B y C en puntos
+C 0x811B guarda las casillas de la cosa
+C 0x811C a medias casillas
+C 0x8124 sigue en 0x812B
+L 0x8126 coge La cosa esta en la columna B y la fila C: devuelve NZ si Jackie la pisa
+C 0x8127 de casillas de 8 puntos a pasos de 4
+C 0x812B la X de Jackie
+C 0x812F hasta tres pasos por un lado
+C 0x8131 y uno por el otro
+C 0x8133 no llega
+C 0x8135 en el aire no se coge nada
+C 0x813B la Y, en puntos
+C 0x813E a pasos de 4
+C 0x8143 de cinco por encima
+C 0x8145 a uno por debajo
+C 0x814A A = 1, NZ: cogida
+L 0x814E coge_no
+C 0x814F A = 0, Z
+D 0x8151 0x81C3 textos_titulo Color, columna, media fila y letras; C2 sigue otro y B5 acaba. "JACKIE CHAN IN", "COMPUTER DESIGN", "BY T.OTSUKA", "COPYRIGHT (c)1985 BY PONY,INC." y "(c)1985 GOLDEN HARVEST GROUP" (la [ es el signo ©)
+D 0x81C3 0x81EA textos_marcador "SCORE   HI-SCORE", "STAGE " y "POWER"
+D 0x81EA 0x81F8 texto_game_over "GAME  OVER"
+D 0x81F8 0x8202 texto_pausa "PAUSE!"
+D 0x8202 0x820C texto_pausa_fuera Seis espacios, para borrarlo
+D 0x820C 0x8219 texto_atico "PENTHOUSE"
+D 0x8219 0x822B texto_acabado "STAGE    CLEAR": el numero va en el hueco
+B 0x822B ===== UTILES =====
+L 0x822B sitio_al_azar B, una columna de 5 a 24; C, una fila de 5 a 14
+C 0x822B 20
+C 0x822D azar de 0 a 19
+C 0x8230 la columna
+C 0x8233 10
+C 0x8238 la fila
+L 0x823C espera_musica Hasta que se acabe la musica
+C 0x823C el gancho: C9 (ret) cuando ha acabado
+C 0x823F mientras sea un salto, suena
+L 0x8244 interrupcion Lo que cuelga de H.TIMI: 60 veces por segundo
+C 0x8244 un cuadro mas
+C 0x824B y la musica
+L 0x824E toca Pone la musica A: 0 la de la partida, 1 al empezar, 2 al morir, 3 al acabar un edificio, 4 la del titulo
+C 0x824E ocho nop que sobran
+C 0x8257 el sonido, callado
+C 0x825B arranca la musica A
+C 0x825E el gancho no puede quedar a medias
+C 0x825F el codigo de jp
+C 0x8261 H.TIMI
+C 0x8264 la rutina de cada cuadro
+C 0x8267 jp 8244
+L 0x826C calla
+C 0x826C el codigo de ret
+C 0x826E sin musica y sin cuenta de cuadros
+L 0x8272 paso_de_andar_turno No la llama nadie: lo mismo con el numero de vuelta
+L 0x8275 paso_de_andar A de 0 a 3 da 0, 1, 2, 1: los dibujos de andar
+C 0x8275 cuatro pasos
+C 0x8277 los tres primeros,
+C 0x8279 tal cual
+C 0x827A el cuarto es el segundo otra vez
+L 0x827D flecha_de_escalera Un sprite blanco con el dibujo HL
+C 0x827E blanco
+C 0x8280 pinta el sprite
+B 0x8285 ===== PINTAR A JACKIE =====
+L 0x8285 pinta_en_el_aire Jackie en la postura A, con su sombra en el suelo
+C 0x8289 la sombra va un paso a la derecha
+C 0x828A de pasos a puntos
+C 0x8290 22 puntos por debajo de la Y
+C 0x8293 el dibujo de la sombra
+C 0x8296 hacia donde mira
+C 0x829C azul
+L 0x82A0 pinta_en_el_suelo Jackie en la postura A, sin sombra
+C 0x82A1 color 0: el sprite no se ve
+L 0x82A2 pinta_jackie
+C 0x82A2 la sombra es el sprite 9
+C 0x82A5 la pinta, o la quita
+C 0x82A9 la postura queda apuntada: de ella depende si pega
+C 0x82AF C la Y, B la X
+C 0x82B3 de pasos a puntos
+C 0x82B7 la altura del salto
+C 0x82BA se resta: es negativa
+C 0x82BF mirando a la izquierda, en espejo
+C 0x82C2 lo que lleva
+C 0x82C5 Z si no lleva la gorra
+C 0x82C7 ocho sprites
+C 0x82CB deja quitado el espejo
+L 0x82CF direccion_a_paso A, una direccion de 1 a 8: D el paso en X y E el paso en Y
+C 0x82D0 cuatro bytes antes de la tabla
+L 0x82D3 direccion_siguiente
+C 0x82D3 dos bytes por direccion
+C 0x82D8 -1, 0 o 1 pasos en X
+C 0x82DA -4, 0 o 4 puntos en Y
+L 0x82DB direccion_hecha
+D 0x82DD 0x82ED pasos_por_direccion X e Y de las ocho: arriba, arriba a la derecha, derecha... La primera es (0, -4)
+F 0x82DD 2
+B 0x82ED ===== TECLADO, MANDOS Y DEMOSTRACION =====
+L 0x82ED lee_direccion De 0 a 8, como GTSTCK
+C 0x82ED es la demostracion?
+C 0x82F3 la vuelta
+C 0x82F6 cada ocho cambia
+C 0x82FA si no, la misma de antes
+L 0x82FF direccion_demo
+C 0x82FF 8
+C 0x8301 al azar
+C 0x8304 de 1 a 8: nunca quieto
+L 0x830A lee_direccion_de_verdad
+C 0x830A los cursores
+C 0x830B lee
+C 0x8310 el mando 1
+C 0x8316 el mando 2
+L 0x831D lee_salto NZ si se salta
+C 0x831D es la demostracion?
+C 0x8323 20
+C 0x8325 una de cada veinte
+L 0x832C salto_demo
+C 0x832C FF: si
+L 0x832E lee_salto_de_verdad
+C 0x832E la barra
+C 0x8334 el boton A del mando 1
+C 0x833B el boton A del mando 2
+L 0x8342 lee_golpe NZ si se pega
+C 0x8342 es la demostracion?
+C 0x8348 10
+C 0x834A una de cada diez
+L 0x8351 golpe_demo
+C 0x8351 parado, para que el golpe salga
+L 0x8356 lee_golpe_de_verdad
+C 0x8356 el boton B del mando 1
+C 0x835D el boton B del mando 2
+C 0x8364 fila 6 del teclado: SHIFT, CTRL, GRAPH, CAPS, KANA, F1, F2 y F3
+C 0x8369 apretada es 1
+C 0x836A GRAPH
+L 0x836D espera_corta
+C 0x836D 5000 vueltas: unos 65 milisegundos
+L 0x8370 espera_hl Con HL = 0, 65536 vueltas: 0,85 segundos
+L 0x8371 espera_mas
+C 0x8373 hasta que HL llega a 0
+B 0x8379 ===== EL MARCADOR =====
+L 0x8379 pinta_puntos HL en la columna B: cinco cifras y dos ceros fijos
+C 0x8379 las cinco cifras
+C 0x837C un cero
+C 0x837F con el papel negro de verdad, no transparente
+C 0x8381 pinta el cero
+C 0x8384 y el otro
+L 0x8387 cinco_cifras
+C 0x8387 100
+C 0x838A HL = HL / 100, A el resto
+C 0x838D 100 otra vez
+C 0x838F y la primera cifra: HL / 10000
+C 0x8396 el resto otra vez
+C 0x8399 10
+C 0x839B las dos del medio
+C 0x839F las dos ultimas
+L 0x83A4 dos_cifras
+C 0x83A4 las decenas
+C 0x83A9 las unidades
+L 0x83AB una_cifra La cifra de HL / A
+C 0x83AD divide
+C 0x83B0 se queda con
+C 0x83B2 el resto entre 10
+C 0x83B5 "0" mas la cifra
+C 0x83BB blanco
+C 0x83BD la pinta y avanza B
+L 0x83C2 sube_el_tope Suma A al tope de fuerza (60 como mucho) y a la fuerza
+C 0x83C6 el tope de ahora
+C 0x83C7 60
+C 0x83CB no pasa de ahi
+L 0x83CF sube_la_fuerza Suma A a la fuerza
+C 0x83CF la fuerza
+C 0x83D4 comparada con el tope
+C 0x83D7 no lo pasa
+L 0x83D8 fuerza_puesta
+L 0x83DA marcador Todo el marcador, sin sumar puntos
+C 0x83DA cero puntos
+L 0x83DD suma_puntos BC, y todo el marcador
+C 0x83DD los que habia
+C 0x83E0 si pasa de 65535, vuelve a 0
+C 0x83E5 el record
+C 0x83E9 comparado
+C 0x83ED nuevo record
+L 0x83F1 marcador_puntos
+C 0x83F1 los puntos
+C 0x83F4 columna 2, media fila 38
+C 0x83FA el record
+C 0x83FD columna 12
+C 0x8403 el edificio
+C 0x8406 columna 29, media fila 36
+C 0x8409 dos cifras: del 100 vuelve a 00
+L 0x840C marcador_fuerza
+C 0x840C columna 6, media fila 41
+C 0x840F E la fuerza, D el tope
+L 0x8414 barra_casilla Una casilla de la barra: cuatro puntos de fuerza
+C 0x8414 hasta el tope
+C 0x8417 vacia
+C 0x841B ya no queda fuerza
+C 0x841E lo que falta por pintar
+C 0x8421 cuatro o mas:
+C 0x8423 llena
+C 0x8427 no se da: con cuatro ya ha saltado arriba
+C 0x842B de una a tres rayas
+L 0x842E barra_pinta
+C 0x842E verde sobre rojo
+C 0x8434 la siguiente casilla
+L 0x8438 barra_resto
+C 0x8439 hasta la columna 21
+C 0x843D espacios
+L 0x8445 marcador_cosas Lo que lleva, debajo de la barra
+C 0x8445 columna 3, fila 22
+C 0x8448 un bit por cosa
+L 0x844D cosa_siguiente
+C 0x844D la lleva?
+C 0x8452 su dibujo tiene el numero del bit
+C 0x8455 dos columnas
+L 0x8457 cosa_no
+C 0x8458 ocho
+L 0x845C cosas_resto Lo demas, en blanco
+C 0x8460 borra 16 x 16
+B 0x8467 ===== PINTAR UNA SALA =====
+L 0x8467 pinta_sala Entera, con la pantalla apagada, y despues los enemigos
+C 0x8467 SCREEN 2, todo borrado
+C 0x846A la pantalla, apagada
+C 0x846D el atico no lleva plano
+C 0x8473 las plantas
+C 0x8477 el tejado, justo encima de la ultima
+C 0x847B columna 22
+C 0x847D la esquina, con la primera antena
+C 0x8484 tejado con antena, tres veces
+C 0x8494 el borde derecho
+C 0x8498 los cuatro huecos de la izquierda del plano
+C 0x849B los borra
+L 0x84AD pinta_suelo
+C 0x84AD colores de la fila 4, columna 4
+L 0x84B0 suelo_fila
+C 0x84B0 24 casillas
+C 0x84B3 negro sobre negro
+C 0x84B9 hasta la fila 17
+C 0x84BE la base del agujero del techo, en la columna 15
+C 0x84C6 el rotulo de PONYCA: mitad izquierda
+C 0x84D0 mitad derecha
+C 0x84D4 las dos paredes en perspectiva
+C 0x84D7 F002, el espejo
+C 0x84DA el liso de arriba
+C 0x84DC a la izquierda
+C 0x84E4 y a la derecha
+C 0x84E6 en espejo
+C 0x84F2 el primer trozo de cuerda
+C 0x84F4 desde la fila 4
+L 0x84F6 paredes_fila Siete trozos por lado
+C 0x84F8 el de la izquierda
+C 0x84FB espejo
+C 0x84FF el de la derecha
+C 0x8507 del 12 al 18
+C 0x850B fila 3
+L 0x850E cenefa
+C 0x850E rojo
+C 0x8510 la greca
+C 0x8517 de la columna 4 a la 27
+C 0x851B el cuadro de greca
+C 0x8520 arriba a la izquierda
+C 0x8525 arriba a la derecha
+C 0x852A abajo a la derecha
+C 0x852F abajo a la izquierda
+C 0x8532 la puerta del fondo, columna 8
+C 0x8538 el atico es la sala de color 7
+C 0x853E el dragon, en tres trozos
+C 0x8545 el del medio
+C 0x854B y la cabeza
+L 0x8551 puerta_izquierda
+C 0x8551 la figura 0
+L 0x8555 puerta_derecha
+C 0x8555 la otra, en la columna 21
+C 0x855B los colores de las 18 primeras filas
+L 0x855E colorea_pared Donde haya un 0 pone el color de la sala
+C 0x8561 el suelo no se toca
+C 0x856A tiene color de letra?
+C 0x856F no: el de la sala, en los cuatro bits altos
+L 0x8577 colorea_papel
+C 0x8578 tiene color de papel?
+C 0x857D no: el de la sala
+L 0x8581 colorea_pon
+C 0x8584 lo escribe
+L 0x8587 colorea_siguiente
+C 0x858D fila 18
+C 0x8592 la regla de debajo de la barra: columna 6, fila 20
+L 0x8595 regla
+C 0x859C hasta la columna 19
+C 0x85A1 el final de la regla
+C 0x85A6 el atico?
+C 0x85AC "PENTHOUSE", en vez del plano
+L 0x85B4 pinta_plano El plano del edificio: una fila por planta y nueve casillas
+C 0x85B4 las plantas
+C 0x85B8 la mas alta
+C 0x85BB en medias filas
+L 0x85BD plano_planta
+C 0x85BD columna 22
+C 0x85BF nueve salas
+L 0x85C1 plano_sala
+C 0x85C1 gris con el marco azul
+C 0x85C3 el cuadradito
+C 0x85CC el borde
+C 0x85D6 hasta la ultima fila
+C 0x85DB la esquina de abajo a la derecha
+L 0x85E6 pinta_letreros
+C 0x85E6 "SCORE   HI-SCORE", "STAGE" y "POWER"
+C 0x85EC puntos, record, edificio, barra y cosas
+B 0x85EF ===== SACAR ENEMIGOS =====
+L 0x85EF saca_enemigos Al entrar en una sala, y cada 256 vueltas si esta vacia
+C 0x85EF el numero del edificio
+C 0x85F2 menos uno; solo resta en el byte bajo
+C 0x85F3 de seis en seis
+C 0x85F8 de 2 a 7
+C 0x85FD la lista de enemigos
+C 0x8600 en el atico,
+C 0x8606 todos: de 2 a 7
+L 0x860C saca_en_sala
+C 0x860F uno menos
+C 0x8610 al azar
+C 0x8613 de 1 a esos menos uno: del edificio 1 al 6, hasta 1, 2, 3, 4, 5 y 6
+C 0x8617 no se da nunca: A no puede ser 0
+L 0x8619 saca_uno
+C 0x8619 A: los que faltan, este incluido
+C 0x861A en las salas de pared amarilla B se queda a 0
+C 0x861C el color de la sala
+C 0x861F 5: pared azul clara
+C 0x8623 en esas, a 1
+L 0x8624 saca_tipo
+C 0x8626 al azar, del 1 al numero de los que faltan
+C 0x862A B a 0 solo en las azules
+C 0x862B en las amarillas, hombres: del 1 al 7
+C 0x862D en las azules, animales: el 1 pasa a serpiente, el 2 a murcielago...
+C 0x862F por encima del 11
+C 0x8633 otra vez al azar
+C 0x8638 del 8 al 11
+L 0x863A saca_apunta
+C 0x863A el tipo
+C 0x863D el estado, a cero
+C 0x8642 la columna, de 5 a 24
+C 0x864C la arana?
+C 0x8650 empieza arriba, en la fila 4
+C 0x8653 y baja
+L 0x8658 saca_fila
+C 0x865A la fila, de 5 a 12
+C 0x8663 una direccion de las ocho
+C 0x8667 su paso
+L 0x866A saca_paso
+C 0x866A el paso en X
+C 0x866C de puntos a casillas. Con srl y no sra: -4 da 63 en vez de -1, y
+C 0x866E el que sale hacia arriba se queda clavado hasta que cambia de idea
+C 0x8670 el paso en Y
+C 0x8672 50
+C 0x8674 al azar
+C 0x8677 el reloj: de 10 a 59
+C 0x867B el edificio
+C 0x867E entre cuatro
+C 0x8682 lo que se suma a sus golpes
+C 0x8684 un byte antes de la tabla
+L 0x8687 saca_golpes
+C 0x868C los del tipo mas uno por cada cuatro edificios
+C 0x868E siguiente enemigo
+C 0x8690 falta alguno?
+L 0x8693 saca_fin
+C 0x8693 la marca del final
+C 0x8695 enciende la pantalla y vuelve
+D 0x8698 0x86A3 golpes_por_tipo Los que aguanta cada tipo, del 1 al 11, en los tres primeros edificios
+F 0x8698 11
+B 0x86A3 ===== LA PRESENTACION =====
+L 0x86A3 empieza_el_programa
+C 0x86A3 1234, la semilla del azar
+C 0x86A9 100: record de 10000 puntos
+C 0x86B3 los colores de la BIOS
+C 0x86B6 letra blanca
+C 0x86B9 papel transparente
+C 0x86BB borde transparente
+C 0x86BC la pila, debajo de las variables
+L 0x86C0 presentacion
+C 0x86C0 SCREEN 2
+C 0x86C3 apagada
+C 0x86C7 no es la demostracion
+C 0x86CD azul clara
+C 0x86CF el color del traje de Jackie: no cambia nunca
+C 0x86D2 4
+C 0x86D3 la musica del titulo
+C 0x86D9 puntos a cero
+C 0x86DC edificio 0
+C 0x86DF 0,85 segundos
+C 0x86E2 20
+C 0x86E4 la fuerza
+C 0x86E7 y su tope
+C 0x86EA rojo sobre transparente
+C 0x86EC toda la pantalla
+C 0x86F5 una fila antes del rotulo
+C 0x86F8 fila 4, columna 7
+L 0x86FB pinta_rotulo THE POLICE STORY: diez filas de 18 casillas
+C 0x86FC 18 casillas de ocho bytes
+C 0x8701 a la VRAM
+C 0x8707 diez filas
+C 0x870D las letras
+C 0x8713 la enciende
+C 0x8717 Jackie sin gorra
+C 0x871A en el borde izquierdo
+C 0x871D mirando a la derecha
+C 0x8722 a la altura de las letras
+C 0x8725 el impulso del salto: -13
+C 0x872A FF: todavia no ha salido
+C 0x872F D cuenta 256 vueltas antes de que salga
+L 0x8732 presentacion_vuelta
+C 0x8732 3500 vueltas de espera
+C 0x873A gasta un numero del azar: segun cuanto se tarde, la partida es otra
+C 0x873D el disparo
+C 0x8740 empieza la partida
+C 0x8742 ya ha salido?
+C 0x8745 FF: no
+C 0x8749 una vuelta mas
+C 0x874C sale: postura 0
+L 0x874D presentacion_anda Jackie cruza la pantalla
+C 0x874D un paso a la derecha
+C 0x8754 al llegar al paso 58,
+C 0x8756 empieza la demostracion
+C 0x8759 esta en el suelo de las letras?
+C 0x8760 en el paso 23
+C 0x8763 salta
+L 0x8767 presentacion_salta
+C 0x876B el impulso
+C 0x876E dos menos cada vuelta
+C 0x8773 a la Y
+C 0x8777 pasado el paso 30
+C 0x877C postura 5: la patada
+C 0x8780 antes, la 4
+L 0x8783 presentacion_corre
+C 0x8783 anda
+L 0x8786 presentacion_pinta
+C 0x8786 A la postura
+L 0x878B empieza_demo
+C 0x878B 1
+B 0x8790 ===== UN EDIFICIO NUEVO =====
+L 0x8790 edificio_nuevo Al empezar, al acabar uno, y con STOP y F5
+C 0x8790 apagada
+C 0x8793 la musica de empezar
+C 0x8798 un edificio mas
+C 0x879F menos uno, para contar desde cero
+C 0x87A0 seis distintos
+C 0x87A5 mas uno,
+C 0x87A6 entre dos
+C 0x87A8 de 2 a 5 plantas
+C 0x87AD planta 1, sala 4: la misma en todos
+C 0x87B4 y la gorra, en esa sala
+C 0x87B8 paso 29: en el medio
+C 0x87BD abajo del todo
+C 0x87C2 mirando a la derecha, quieto
+C 0x87CC todavia no es el atico
+C 0x87D2 el sitio de la gorra
+C 0x87D9 solo la gorra: las otras cosas se pierden al cambiar de edificio
+C 0x87DE hasta que acabe la musica
+B 0x87E1 ===== UNA SALA =====
+L 0x87E1 entra_en_sala
+C 0x87E1 sin musica
+C 0x87E4 en silencio
+C 0x87E7 borra de F040 a F060
+C 0x87F4 el edificio
+C 0x87F8 de seis en seis
+C 0x87FF 64 bytes por edificio
+C 0x8806 los planos
+C 0x880A el atajo: sala
+C 0x880F y planta de una punta
+C 0x8814 sala
+C 0x8819 y planta de la otra
+C 0x881E la sala
+C 0x8824 la planta
+C 0x8827 desde cero
+C 0x8829 por nueve
+C 0x8832 la casilla del plano
+C 0x8833 los cuatro bits altos, las salidas
+C 0x8836 los bajos, lo que hay
+C 0x8838 cuatro nop: aqui habia otra cosa
+C 0x883C lo que sale de verdad
+C 0x8858 la cosa de la sala
+C 0x885B en un sitio al azar
+C 0x8862 2
+C 0x8864 al azar
+C 0x886B 5 o 10: el color de la pared
+C 0x8870 la planta
+C 0x8877 por encima de la ultima?
+C 0x887A es el atico
+C 0x887C 7: pared celeste
+C 0x8882 salidas a los lados y nada en el suelo
+C 0x8887 sin cosas
+L 0x888C sala_lista
+C 0x888C pinta la sala y saca los enemigos
+C 0x888F 8: de pie
+C 0x8894 ha llegado por el agujero del techo?
+C 0x889A desde esa altura
+C 0x889D 36 pasos
+L 0x889F cae_del_techo
+C 0x88A0 un punto mas abajo
+C 0x88A7 postura 12: colgado
+C 0x88AC 65 milisegundos
+C 0x88B2 el impulso, a 1
+C 0x88B8 ya esta
+L 0x88BB empieza_musica
+C 0x88BC la de la partida
+C 0x88BF lleva la gorra?
+C 0x88C6 entonces, si se le cae, sera en esta sala
+B 0x88CE ===== LA VUELTA DEL JUEGO =====
+L 0x88CE bucle Una vuelta cada seis cuadros: diez por segundo
+C 0x88CE los cuadros que han pasado
+C 0x88D1 seis?
+C 0x88D5 es la demostracion?
+C 0x88DB la vuelta
+C 0x88DF a las 255, a la presentacion
+C 0x88E3 la barra
+C 0x88E7 tambien
+C 0x88EC el boton A del mando 1
+C 0x88F5 y el del 2
+L 0x88FC mira_la_gorra
+C 0x88FC la lleva puesta?
+C 0x8903 la planta y la sala
+C 0x8907 donde se cayo
+C 0x890A otra sala
+C 0x8913 donde esta
+C 0x8917 la gorra
+C 0x8919 la pinta
+C 0x891C la pisa?
+C 0x8921 la borra del suelo
+C 0x8927 la lleva otra vez
+C 0x892C el sitio donde caera la proxima vez
+C 0x8933 el sonido de coger
+C 0x8938 al marcador
+L 0x893B mira_la_cosa
+C 0x893B lo que hay en la sala
+C 0x893E FF: nada
+C 0x8942 las cinco primeras tienen su dibujo
+C 0x8946 la 8
+C 0x8948 es la bebida: el 14
+C 0x894C 5 y 6, el cofre: el 15
+L 0x894D pinta_la_cosa
+C 0x894D su sitio
+C 0x8951 la pinta en cada vuelta
+C 0x8954 la pisa?
+C 0x8959 la borra
+C 0x895F las cinco primeras se cogen sin mas
+C 0x8967 la bebida: cuatro puntos de fuerza
+C 0x896E el cofre
+C 0x8971 pide la llave
+C 0x8973 sin ella no pasa nada, pero ya se ha borrado: vuelve a pintarse
+L 0x8975 coge_la_cosa
+C 0x8975 su numero
+C 0x8978 un bit
+L 0x897A cosa_a_bit
+C 0x897B lo corre tantas veces
+L 0x8982 cosa_cogida
+C 0x8986 ya la lleva
+L 0x8989 cosa_suena
+C 0x8989 el sonido de coger
+C 0x898E ya no hay nada
+C 0x8993 al marcador
+L 0x8996 cuenta_vueltas
+C 0x8999 una vuelta mas
+C 0x899D el paso de Jackie
+C 0x89A6 a la mitad
+C 0x89AB el paso de los enemigos
+C 0x89AE el atico no tiene plano
+C 0x89B4 planta y sala
+C 0x89B8 columna 22 mas la sala
+C 0x89BC dos medias filas por planta
+C 0x89C5 cada cuatro vueltas
+C 0x89C9 apagada
+C 0x89CD encendida
+L 0x89CF parpadea_sala
+C 0x89CF el cuadradito
+B 0x89D5 ===== LA PAUSA Y LAS TECLAS ESCONDIDAS =====
+L 0x89D5 mira_pausa
+C 0x89D5 fila 7: F4, F5, ESC, TAB, STOP...
+C 0x89DA STOP
+C 0x89DE "PAUSE!"
+C 0x89E4 el sonido de coger
+C 0x89E9 0,85 segundos
+L 0x89EF en_pausa
+C 0x89EF otra vez la fila 7
+C 0x89F4 F5:
+C 0x89F6 al edificio siguiente
+C 0x89F9 STOP
+C 0x89FB sigue parado
+C 0x89FD seis espacios
+C 0x8A0B otros 0,85 segundos
+C 0x8A10 la musica, en marcha
+L 0x8A13 mira_trampas
+C 0x8A13 fila 6: CTRL, F1, F2 y F3
+C 0x8A18 sin CTRL no hay nada que mirar
+C 0x8A1D F1:
+C 0x8A21 lo que lleva
+C 0x8A24 entra un 1 por abajo:
+C 0x8A25 cada vuelta una cosa mas, por orden
+C 0x8A26 y siempre la gorra y el protector
+C 0x8A2B al marcador
+L 0x8A30 trampa_f2
+C 0x8A30 F2:
+C 0x8A34 cuatro puntos mas
+C 0x8A36 de tope y de fuerza
+L 0x8A3B trampa_f3
+C 0x8A3B F3:
+C 0x8A40 no queda ningun enemigo
+C 0x8A43 borra el suelo
+L 0x8A46 borra_fila
+C 0x8A46 24 casillas
+C 0x8A53 y los sprites
+C 0x8A56 que CLRSPR deja la pantalla a su manera
+B 0x8A59 ===== SALIR DE LA SALA =====
+L 0x8A59 mira_salidas
+C 0x8A5A otra cuenta de seis cuadros
+C 0x8A5D quedan enemigos?
+C 0x8A60 con uno solo no se puede salir
+C 0x8A67 cada 256 vueltas,
+C 0x8A6A quita las dos flechas
+C 0x8A75 y vuelven a salir enemigos
+L 0x8A7B pinta_flechas
+C 0x8A7B a la izquierda, fila 8
+C 0x8A7E las salidas
+C 0x8A81 bit 7: a la izquierda
+C 0x8A83 la flecha
+C 0x8A88 a la derecha
+C 0x8A8D bit 4: a la derecha
+C 0x8A91 en espejo
+C 0x8A9E sobre la puerta izquierda
+C 0x8AA1 flecha hacia arriba
+C 0x8AA4 sprite 30
+C 0x8AA7 bit 6: la escalera que sube
+C 0x8AAC flecha hacia abajo
+C 0x8AAD sprite 31
+C 0x8AAE sobre la puerta derecha
+C 0x8AB0 bit 5: la escalera que baja
+C 0x8AB5 B guarda las salidas
+C 0x8AB6 la Y
+C 0x8AB9 pegado al fondo:
+C 0x8ABB puede ser una escalera
+C 0x8ABE a los lados solo se sale entre
+C 0x8AC3 la Y 72 y la 79
+C 0x8AC8 la X
+C 0x8ACB en el borde izquierdo
+C 0x8AD0 hay salida?
+C 0x8AD5 entrara por la derecha
+C 0x8ADA una sala a la izquierda
+L 0x8AE1 cambia_de_sala
+C 0x8AE1 sin musica
+C 0x8AE7 el ruido de la puerta
+C 0x8AEA era el atico?
+C 0x8AEE no: a la sala nueva
+L 0x8AF1 edificio_acabado Salir del atico por cualquiera de los dos lados
+C 0x8AF1 el ruido otras dos veces
+C 0x8AF7 "STAGE    CLEAR"
+C 0x8AFD en el hueco
+C 0x8B00 el numero
+C 0x8B06 la musica
+C 0x8B0B entera
+C 0x8B0E el anillo
+C 0x8B13 el otro tesoro
+C 0x8B18 el sonido de coger
+C 0x8B1D ocho puntos mas de tope, hasta 60
+C 0x8B22 y la fuerza, llena
+C 0x8B2B 0,85 segundos
+C 0x8B31 el siguiente
+L 0x8B34 cobra_tesoro Si lleva la cosa del bit B: 50, que en pantalla son 5000 puntos
+C 0x8B38 la lleva?
+C 0x8B3A suena
+C 0x8B40 quita ese bit
+C 0x8B46 la gasta
+C 0x8B49 50
+C 0x8B4F 0,85 segundos
+L 0x8B55 mira_derecha
+C 0x8B55 en el borde derecho
+C 0x8B59 hay salida?
+C 0x8B5D entrara por la izquierda
+C 0x8B65 una sala a la derecha
+L 0x8B6C mira_escaleras
+C 0x8B6F delante de la puerta izquierda
+C 0x8B73 sube?
+C 0x8B77 X = 41 e Y = 28: sale por la puerta derecha
+C 0x8B81 una planta mas
+L 0x8B88 mira_escalera_que_baja
+C 0x8B88 delante de la puerta derecha
+C 0x8B8C baja?
+C 0x8B90 X = 16 e Y = 28: sale por la izquierda
+C 0x8B9A una planta menos
+B 0x8BA1 ===== PERDER =====
+L 0x8BA1 mira_la_fuerza
+C 0x8BA1 la fuerza
+C 0x8BA5 le queda
+C 0x8BA8 primero sube
+L 0x8BAA se_va_volando Con los brazos abiertos: hasta arriba de un punto en uno y luego hasta abajo de dos en dos
+C 0x8BAA 200 vueltas
+C 0x8BB0 la Y
+C 0x8BB7 por debajo de la pantalla
+C 0x8BBE arriba del todo: ahora baja
+L 0x8BC0 cae_pinta
+C 0x8BC5 un paso a la derecha
+C 0x8BCA sprite 1
+C 0x8BCD el dibujo 37: el pelo
+C 0x8BD0 azul
+C 0x8BD6 el 38: la cara y las manos
+C 0x8BD7 carne
+C 0x8BDD 14 puntos mas abajo
+C 0x8BE1 el 39: el cuerpo
+C 0x8BE2 azul clara
+C 0x8BE8 otros 16
+C 0x8BEC el 3A: los pies
+C 0x8BF2 los otros seis sprites,
+C 0x8BF3 fuera
+L 0x8BF5 cae_quita
+L 0x8BFE fin_de_partida
+C 0x8BFE "GAME  OVER"
+C 0x8C04 su musica
+C 0x8C09 entera
+C 0x8C0C y tres veces mas
+L 0x8C0E fin_otra_vez
+L 0x8C13 fin_espera
+C 0x8C14 el disparo
+C 0x8C18 a la presentacion
+C 0x8C1B ha acabado la musica?
+C 0x8C24 despues, tambien
+B 0x8C27 ===== SALTAR Y COLGARSE =====
+L 0x8C27 jackie_se_mueve
+C 0x8C27 esta en el aire?
+C 0x8C2D el disparo
+C 0x8C30 no salta
+C 0x8C34 todavia no ha pegado en este salto
+C 0x8C3A el impulso: -13, un salto de 36 puntos
+C 0x8C3C lleva las botas
+C 0x8C3F y la gorra?
+C 0x8C45 -17: 64 puntos
+L 0x8C47 en_el_aire
+C 0x8C47 en lo mas alto,
+C 0x8C4C no
+C 0x8C4F entre la Y 68
+C 0x8C57 y la 75
+C 0x8C5B entre el paso 28
+C 0x8C62 y el 30: debajo del agujero del techo
+C 0x8C66 lleva
+C 0x8C69 la cuerda?
+C 0x8C6D se balancea
+C 0x8C70 alrededor del paso 28
+C 0x8C75 mira la direccion
+C 0x8C78 ninguna: intenta subir
+C 0x8C7A se suelta hacia ese lado
+L 0x8C83 sube_por_el_agujero
+C 0x8C83 donde esta
+C 0x8C87 la primera punta del atajo
+C 0x8C93 pasa a la otra
+L 0x8C9B sube_colgado 35 puntos hacia arriba
+C 0x8C9E un punto mas alto
+C 0x8CA5 colgado
+C 0x8CAA 65 milisegundos
+C 0x8CB0 la altura con la que caera en la otra sala
+C 0x8CB6 sin ruido de puerta
+L 0x8CB9 mira_la_otra_punta
+C 0x8CB9 la segunda punta
+C 0x8CC5 a la primera
+L 0x8CCF colgado El impulso se queda en FF: no cae hasta que se da una direccion
+C 0x8CCF postura 12
+L 0x8CD4 vuela Sigue con el paso que llevaba al saltar
+C 0x8CD4 C la Y, B la X
+C 0x8CD8 E el paso en Y, D en X
+C 0x8CDC H y L: si choca
+C 0x8CE1 de 5
+C 0x8CE5 a 53
+L 0x8CEC choca_lado
+C 0x8CEC rebota
+L 0x8CF1 vuela_y
+C 0x8CF3 de 24
+C 0x8CF7 a 112
+L 0x8CFE choca_fondo
+C 0x8CFE rebota
+L 0x8D03 vuela_puesto
+C 0x8D0B ha chocado?
+C 0x8D0F postura 13: el golpe contra la pared
+C 0x8D14 el paso en X
+C 0x8D18 si es 0, mira hacia donde miraba
+C 0x8D1D si es -1, a la izquierda
+C 0x8D1F si es 1, a la derecha
+L 0x8D20 mira_hacia
+L 0x8D26 sigue_el_salto
+C 0x8D29 dos menos de impulso
+C 0x8D2E la altura
+C 0x8D31 se le suma
+C 0x8D33 postura 3: agachado al caer
+C 0x8D35 altura 0: ha llegado al suelo
+C 0x8D38 la patada
+C 0x8D3B FF: ya la ha dado
+C 0x8D3F 0: todavia no
+C 0x8D42 la cuenta de FD a FF
+C 0x8D46 postura 5: la patada en el aire
+L 0x8D48 pinta_y_pega
+L 0x8D4E mira_patada
+C 0x8D4E el boton de pegar
+C 0x8D56 solo mientras baja
+C 0x8D5A dos vueltas de patada
+L 0x8D5F postura_de_salto
+C 0x8D5F postura 4
+B 0x8D64 ===== ANDAR Y PEGAR EN EL SUELO =====
+L 0x8D64 en_el_suelo
+C 0x8D64 con una direccion apretada
+C 0x8D67 anda y no pega
+C 0x8D69 el boton de pegar
+C 0x8D6E que golpe es
+C 0x8D71 0 todavia ninguno, 1 punetazos, 2 patadas
+C 0x8D76 1
+C 0x8D78 2
+C 0x8D7D la vuelta, impar: empieza ya dando
+C 0x8D82 2
+C 0x8D84 a cara o cruz
+C 0x8D8B patadas
+L 0x8D8F da_punetazos Se queda en punetazos hasta que suelta el boton
+C 0x8D91 posturas 10 y 11
+L 0x8D96 da_patadas
+C 0x8D96 0, 1, 2, 1
+C 0x8D99 posturas 7, 8, 9 y 8
+L 0x8D9E anda
+C 0x8D9F la proxima vez, otro golpe
+C 0x8DA2 la direccion
+C 0x8DA5 ninguna
+C 0x8DA8 su paso
+C 0x8DAF HL: lo que se mueve de verdad
+C 0x8DB2 parado
+C 0x8DB7 de la 5
+C 0x8DBB a la 53
+C 0x8DC2 el paso en X, para saltar
+L 0x8DC7 anda_y
+C 0x8DC9 de la Y 24
+C 0x8DCD a la 112
+C 0x8DD4 y el paso en Y
+L 0x8DD9 anda_pinta
+C 0x8DD9 se mueve de lado?
+C 0x8DDD hacia el fondo o hacia fuera:
+C 0x8DE0 posturas 1 y 3
+L 0x8DE6 anda_de_lado
+C 0x8DE6 a la izquierda, F025 = FF
+C 0x8DEA a la derecha, 0
+L 0x8DEB anda_mira
+C 0x8DEE posturas 0, 1, 2 y 1
+L 0x8DF1 pone_postura
+L 0x8DF6 quieto
+C 0x8DFC postura 8: en guardia
+B 0x8E01 ===== DAR UN GOLPE =====
+L 0x8E01 mira_golpe Si la postura es de las que pegan, busca a quien le da
+C 0x8E01 la postura
+C 0x8E04 la patada en el aire llega 28 puntos mas abajo
+C 0x8E06 5
+C 0x8E0A los demas, 12
+C 0x8E0C 7: patada baja
+C 0x8E10 9: patada alta
+C 0x8E14 10: punetazo
+C 0x8E16 las otras no pegan
+L 0x8E19 golpe_busca
+C 0x8E19 el sonido del golpe al aire
+C 0x8E1D la altura del salto
+C 0x8E24 mas la Y
+C 0x8E25 mas lo que baja el golpe
+C 0x8E26 a pasos de 4
+C 0x8E2B mirando a la derecha,
+C 0x8E31 seis pasos mas alla
+L 0x8E35 golpe_enemigos
+C 0x8E35 la lista
+L 0x8E38 golpe_enemigo
+C 0x8E39 el final
+C 0x8E3D hueco
+C 0x8E40 de C8 para arriba: ya esta cayendo
+L 0x8E44 golpe_siguiente
+C 0x8E44 el principio de este
+C 0x8E47 ocho mas
+L 0x8E4C golpe_a_este
+C 0x8E4C el tipo
+C 0x8E51 su columna
+C 0x8E53 a pasos de 4
+C 0x8E54 su centro
+C 0x8E57 a tres pasos
+C 0x8E5B su fila
+C 0x8E5E su centro
+C 0x8E61 a cinco pasos
+C 0x8E65 el murcielago
+C 0x8E6A esta alto: siempre se le da
+C 0x8E6C y la arana tambien
+C 0x8E70 a los demas,
+C 0x8E75 solo por debajo de 20 puntos de altura
+L 0x8E79 golpe_dado
+C 0x8E79 suena
+C 0x8E80 sus golpes
+C 0x8E81 uno menos
+C 0x8E84 la patada en el aire,
+C 0x8E8B otro
+L 0x8E8E golpe_con_guantes
+C 0x8E8E lleva los guantes
+C 0x8E91 y la gorra?
+C 0x8E97 uno mas
+C 0x8E9A y en el aire,
+C 0x8EA1 otro: cuatro en total
+L 0x8EA4 golpe_vencido
+C 0x8EA9 el tipo mas C8: cayendo
+C 0x8EAC un golpe puede dar a varios
+L 0x8EAE mueve_y_repite
+C 0x8EAE los enemigos
+C 0x8EB1 otra vuelta
+D 0x8EB4 0x8EBC hueco Ceros
+L 0x8EBC que_hay_en_la_sala A, el numero del plano: devuelve lo que se pone, o FF
+C 0x8EBC de 8 para arriba no es una cosa
+C 0x8EC0 un bit
+L 0x8EC3 que_hay_bit
+C 0x8EC6 lo corre tantas veces
+L 0x8ECB que_hay_mira
+C 0x8ECB ya la lleva?
+C 0x8ED0 no: esa misma
+L 0x8ED2 que_hay_bebida
+C 0x8ED2 si la lleva, o no hay nada en el plano,
+C 0x8ED7 una de cada tres, la bebida
+C 0x8EDA y si no, nada
+D 0x8EDD 0x8F00 hueco Ceros
+B 0x8F00 ===== LOS ENEMIGOS =====
+L 0x8F00 enemigos
+L 0x8F03 espera_chispazo
+C 0x8F03 5000 vueltas
+L 0x8F06 espera_chispazo_mas
+L 0x8F0C se_decide NZ si el enemigo ataca en esta vuelta
+C 0x8F0C 20
+C 0x8F0E al azar
+C 0x8F11 0: no
+C 0x8F12 1: si, este donde este
+C 0x8F17 los demas numeros, solo si tiene cerca a Jackie
+C 0x8F19 la Y
+C 0x8F1E a pasos de 4
+C 0x8F23 dos pasos de alto
+C 0x8F27 y
+C 0x8F2F seis de lado
+C 0x8F33 entonces, una de cada tres
+L 0x8F3B se_decide_si
+L 0x8F3F se_decide_no
+L 0x8F42 pinta_arma El punio, la pierna o el tiro: un sprite de color A y dibujo E en B, C. D, la fuerza que quita
+C 0x8F48 sin corregir
+C 0x8F4B de casillas a puntos
+C 0x8F4E el sprite siguiente
+C 0x8F51 lo pinta
+C 0x8F55 le da a Jackie?
+C 0x8F5B los amagos no quitan nada
+C 0x8F5F la fuerza
+C 0x8F62 5
+C 0x8F64 una de cada cinco
+C 0x8F69 se le cae la gorra
+C 0x8F6C en la sala donde la cogio
+L 0x8F71 pinta_arma_fin
+L 0x8F73 le_da_en_puntos No la llama nadie: la misma cuenta con B y C en puntos
+C 0x8F73 guarda las casillas
+C 0x8F74 a medias casillas
+C 0x8F7C sigue en 0x8F83
+L 0x8F7E le_da NZ si lo de la columna B, fila C toca a Jackie
+C 0x8F7F de casillas a pasos de 4
+C 0x8F83 la X
+C 0x8F87 tres pasos por un lado
+C 0x8F89 y uno por el otro
+C 0x8F8D en el aire no le da nada
+C 0x8F93 la Y
+C 0x8F9B de cinco pasos por encima
+C 0x8F9D a uno por debajo
+C 0x8FA2 A = 1, NZ
+L 0x8FA6 le_da_no
+C 0x8FA7 A = 0, Z
+L 0x8FA9 paso_que_cabe B, C mas D, E. Con acarreo, cabe y ya esta sumado; sin acarreo, se sale
+C 0x8FAB columnas de la 4
+C 0x8FAD a la 25
+C 0x8FB2 filas de la 4
+C 0x8FB4 a la 14
+C 0x8FB7 cabe: lo suma
+C 0x8FBD acarreo: si
+L 0x8FBF da_la_vuelta El paso contrario en X y en Y
+C 0x8FC7 lo guarda
+L 0x8FC9 toca_a_jackie El cuerpo del enemigo: si esta encima quita D
+C 0x8FC9 en el aire no
+C 0x8FD4 dos pasos por cada lado
+C 0x8FE3 y dos de alto
+L 0x8FE8 quita_fuerza
+C 0x8FE8 lleva el protector
+C 0x8FEB y la gorra?
+C 0x8FF1 la mitad: el que quitaba uno no quita nada
+L 0x8FF3 quita_de_verdad
+C 0x8FF6 se la resta
+C 0x8FFA no baja de 0
+L 0x8FFB fuerza_nueva
+C 0x8FFE el sonido de que le han dado
+C 0x9008 la barra y lo que lleva
+L 0x900D otro_rumbo Un paso nuevo al azar: -1, 0 o 1 en X y en Y, pero no los dos a 0
+C 0x900D 3
+C 0x9012 -1, 0 o 1
+C 0x901B quieto no vale
+L 0x901E guarda_paso
+C 0x901F el de Y
+C 0x9021 el de X
+L 0x9025 hacia_jackie
+C 0x9025 la Y de Jackie
+C 0x902C a casillas
+C 0x902E menos la del enemigo
+C 0x902F esta mas abajo
+C 0x9033 o mas arriba
+L 0x9037 busca_la_fila Para los que disparan: ponerse en la fila de Jackie, mirando hacia el
+C 0x9037 se mueve en Y?
+C 0x903B si no,
+C 0x903E una de cada ocho vueltas de las suyas
+L 0x9043 mira_la_fila
+C 0x9043 la Y de Jackie, en casillas
+C 0x904C la misma?
+C 0x904E entonces, quieto en Y
+L 0x9050 hacia_jackie_x
+C 0x9050 la X de Jackie
+C 0x9053 a casillas
+C 0x9056 a la derecha
+C 0x905A o a la izquierda
+L 0x905C guarda_los_dos
+C 0x905E el paso en X
+C 0x9060 y en Y
+L 0x9063 casillas_a_puntos B, C por 8 mas D, E
+L 0x9072 sprite_libre E, el siguiente sprite de enemigos
+C 0x9073 empieza en el 11
+C 0x907A hasta el 31
+C 0x907E el 31 se repite
+L 0x9080 sprite_libre_puesto
+L 0x9085 pinta_enemigo La figura A en B, C; hacia la derecha si D es 0 o mas
+C 0x9086 FF, a la izquierda, da 0: sin espejo
+C 0x9088 0 y 1, con espejo
+C 0x908C 24 x 32
+L 0x9090 mueve_enemigos
+C 0x9090 quedan?
+C 0x9095 los sprites, del 11 en adelante
+C 0x909A la lista
+L 0x909D enemigo_siguiente
+C 0x909E el final
+C 0x90A3 hueco
+C 0x90A7 vivo
+C 0x90AC cayendo: el tipo mas C8
+C 0x90B1 la columna
+C 0x90B3 la fila
+C 0x90B4 lo borra
+C 0x90B7 pared azul clara: los animales no caen
+C 0x90BF borra toda la columna: el hilo de la arana
+C 0x90CF el chispazo
+C 0x90D5 un momento
+L 0x90DB cae_enemigo
+C 0x90DC hasta la fila 14
+C 0x90E0 una fila mas abajo, en cada vuelta
+C 0x90E2 a 0x911E: pinta la figura
+L 0x90E4 cobra_enemigo
+C 0x90E4 el tipo
+C 0x90EA un byte antes de la tabla
+L 0x90ED cobra_busca
+C 0x90F1 los puntos
+C 0x90F8 al marcador
+C 0x9100 el hueco queda libre
+C 0x9107 lo borra
+C 0x910D uno menos
+D 0x9113 0x911E puntos_por_tipo Del 1 al 11, en cientos: 100, 200, 500, 1000, 2000, 3000, 10000 y 100 cada animal
+F 0x9113 11
+L 0x911E pinta_cayendo
+C 0x9121 de C9-CF a las figuras 1C-22
+L 0x9126 enemigo_hecho
+C 0x9129 ocho bytes mas
+L 0x9133 enemigo_vivo
+C 0x9135 su estado
+C 0x913B su columna
+C 0x913D y su fila
+C 0x913F el paso en X
+C 0x9141 y en Y
+C 0x9143 el 6 se mira en todas las vueltas
+C 0x9149 los demas,
+C 0x914C una si y otra no
+C 0x9150 lo borra de donde estaba
+C 0x9154 el 1
+C 0x9157 el 2
+C 0x915A el 3
+C 0x915D el 4
+C 0x9161 el 5
+C 0x9165 (el 6 ya esta)
+C 0x9166 el 7
+C 0x916A la serpiente
+C 0x916E el murcielago
+C 0x9172 el ciempies
+C 0x9176 la arana
+L 0x9179 enemigo_le_toca_luego
+B 0x917C ----- Tipo 1: el de la cresta verde -----
+L 0x917C tipo_1
+C 0x917C su reloj
+C 0x917D cuatro menos
+C 0x9180 al pasar de cero, otro rumbo; el reloj sigue desde 252
+C 0x9183 cabe?
+C 0x9186 no: la vuelta
+C 0x918C la fila nueva
+C 0x918E la columna nueva
+C 0x918F figuras 1 a 3
+L 0x9191 pinta_andando
+C 0x9191 0, 1, 2, 1
+L 0x9195 pinta_y_toca
+C 0x9198 tocarle quita uno
+B 0x91A0 ----- Tipo 2: el rubio de azul -----
+L 0x91A0 tipo_2
+C 0x91A1 seis menos
+C 0x91A5 otro rumbo
+C 0x91B1 se mueve
+C 0x91B5 con el reloj por encima de 30,
+C 0x91B8 anda: figuras 9 a B
+C 0x91BC si va hacia el fondo o hacia fuera, tambien
+C 0x91C2 en los ultimos 30, si va de lado,
+C 0x91C4 embiste de cabeza: figuras C y D
+B 0x91C8 ----- Tipo 3: el del sombrero de copa -----
+L 0x91C8 tipo_3
+C 0x91C8 una de cada veinte
+C 0x91CD otro rumbo
+C 0x91D6 busca la fila de Jackie
+C 0x91DC se mueve
+C 0x91DF el estado
+C 0x91E2 no estaba atacando
+C 0x91E4 ya ataca
+C 0x91E6 figura 8: el baston extendido
+C 0x91EB quita cuatro
+L 0x91ED baston
+C 0x91ED azul
+C 0x91EF una raya
+C 0x91F2 dos casillas por delante
+C 0x91F4 mira a la derecha?
+C 0x91FB entonces, tres al otro lado
+L 0x91FE baston_pinta
+C 0x91FE dos filas mas abajo
+L 0x9207 tipo_3_decide
+C 0x9207 ataca?
+C 0x920C se prepara: la vuelta suya siguiente, pega
+C 0x920E figura 7
+C 0x9213 el amago no quita nada
+L 0x9217 tipo_3_anda
+C 0x9217 figuras 4 a 6
+B 0x921C ----- Tipo 4: el grande del torso desnudo -----
+L 0x921C tipo_4
+C 0x921C pegando no se mueve
+C 0x9222 el reloj
+C 0x9223 tres menos
+C 0x9226 otro rumbo
+L 0x922F tipo_4_se_mueve
+C 0x9232 su sitio
+C 0x9238 hacia donde mira
+C 0x923D la cabeza: cuatro puntos a la derecha y ocho mas arriba
+C 0x9243 un sprite
+C 0x9246 el dibujo 3B: la cabeza
+C 0x9249 rojo
+C 0x9251 el estado
+C 0x9256 ya pega
+C 0x9258 figura 12: la patada
+C 0x925D quita ocho
+C 0x925F verde
+C 0x9261 la pierna
+C 0x9264 dos casillas por delante
+C 0x926D o tres al otro lado
+L 0x9270 patada_pinta
+C 0x9271 una fila mas abajo
+L 0x9278 tipo_4_decide
+C 0x927D se prepara
+C 0x927F figura 11
+L 0x9287 tipo_4_anda
+C 0x928A figuras E a 10
+C 0x928F tocarle quita tres
+B 0x9297 ----- Tipo 5: el del arma de fuego -----
+L 0x9297 tipo_5
+C 0x9297 disparando no se mueve
+C 0x929D una de cada veinte
+C 0x92AB busca la fila de Jackie
+L 0x92AE tipo_5_se_mueve
+C 0x92B1 su sitio
+C 0x92B9 dispara
+C 0x92BB figura 13
+C 0x92C0 quita seis
+C 0x92C2 la rafaga
+L 0x92C4 tiro
+C 0x92C4 el color de la carne
+C 0x92C6 dos casillas por delante
+C 0x92D0 o tres al otro lado
+L 0x92D3 tiro_pinta
+C 0x92D4 una fila mas abajo
+L 0x92DB tipo_5_decide
+C 0x92E0 se prepara
+C 0x92E2 figura 14
+C 0x92E7 el fogonazo no quita nada
+C 0x92E9 el fogonazo
+L 0x92ED tipo_5_anda
+C 0x92ED figuras 13 y 14
+L 0x92EF anda_de_dos
+C 0x92EF 0 o 1
+C 0x92F8 tocarle quita dos
+B 0x9300 ----- Tipo 6: el del pelo azul -----
+L 0x9300 tipo_6 Se mueve en todas las vueltas, el doble que los demas
+C 0x9300 en el aire no se mueve
+C 0x9306 lo borra
+C 0x9309 una de cada diez
+C 0x930E otro rumbo
+L 0x9317 tipo_6_se_mueve
+C 0x931A su sitio
+C 0x931E el estado
+C 0x9322 atacando,
+C 0x9325 una vuelta si y otra no
+C 0x932A de 2 a 1: la patada dura una
+C 0x932D figura 1B: la patada en el aire
+C 0x9332 quita diez: el que mas
+C 0x9334 rojo claro
+C 0x9336 el pie
+C 0x9338 una casilla por delante
+C 0x9340 o dos al otro lado
+L 0x9343 patada_en_el_aire
+L 0x934A tipo_6_decide
+C 0x934F solo en las impares
+C 0x9356 se prepara
+C 0x9358 figura 17: encogido
+L 0x9360 tipo_6_anda
+C 0x9360 figuras 15 y 16
+B 0x9364 ----- Tipo 7: el del pelo blanco -----
+L 0x9364 tipo_7
+C 0x9364 pegando no se mueve
+C 0x936A una de cada veinte
+C 0x9378 los enemigos que quedan
+C 0x937B es el ultimo?
+C 0x937E con otros delante,
+C 0x9383 una de cada ocho vueltas suyas
+C 0x9387 el rumbo hacia Jackie
+C 0x938A al reves: huye
+L 0x938F tipo_7_solo
+C 0x938F a por el
+L 0x9392 tipo_7_se_mueve
+C 0x9395 su sitio
+C 0x939D ya pega
+C 0x939F figura 18
+C 0x93A4 quita ocho
+C 0x93A6 el brazo extendido
+L 0x93A8 punio
+C 0x93A8 color de la carne
+C 0x93AB una casilla por delante
+C 0x93B2 o dos al otro lado
+L 0x93B5 punio_pinta
+L 0x93BC tipo_7_decide
+C 0x93C1 se prepara
+C 0x93C3 figura 19
+C 0x93C8 el amago no quita nada
+C 0x93CA el brazo recogido
+L 0x93CE tipo_7_anda
+C 0x93D1 figuras 18 a 1A
+C 0x93D6 tocarle quita dos
+B 0x93DE ----- El final de la lista -----
+L 0x93DE sobran_sprites
+C 0x93DE solo en las vueltas impares
+C 0x93E4 fuera de la pantalla
+C 0x93E7 el siguiente
+C 0x93EB lo esconde
+C 0x93F1 hasta el 31
+C 0x93F5 y el 31
+B 0x93FA ----- Tipo 8: la serpiente -----
+L 0x93FA tipo_8
+C 0x93FA figuras 23 y 24
+C 0x93FD una de cada veinte
+L 0x93FF animal
+C 0x93FF cuantas veces cambia de rumbo
+C 0x9402 otro rumbo
+C 0x9405 cabe?
+C 0x940C va de lado?
+C 0x9410 si no, se queda quieto: solo da un paso hacia el fondo o hacia fuera
+L 0x9412 animal_puesto
+C 0x9414 su sitio
+C 0x9419 el dibujo mira al reves que los demas
+L 0x941D animal_pinta
+C 0x941D 0 o 1
+C 0x9423 tocarlo quita uno
+B 0x9426 ----- Tipo 10: el ciempies -----
+L 0x9426 tipo_10
+C 0x9426 figuras 27 y 28
+C 0x9429 una de cada diez
+B 0x942D ----- Tipo 9: el murcielago -----
+L 0x942D tipo_9
+C 0x942D una de cada diez
+C 0x943E su sitio
+C 0x9441 figuras 25 y 26, siempre sin espejo
+B 0x9446 ----- Tipo 11: la arana -----
+L 0x9446 tipo_11
+C 0x9446 el paso en Y
+C 0x9447 una de cada diez
+C 0x944E lo cambia: sube, baja o se para
+L 0x9455 arana_se_mueve
+C 0x9457 la fila nueva
+C 0x9458 arriba del todo
+C 0x945C otra vez hacia abajo
+C 0x945E en otra
+C 0x9463 columna, de 5 a 24
+C 0x9468 su sitio nuevo
+L 0x946C arana_abajo
+C 0x946C fila 14
+C 0x9470 hacia arriba
+L 0x9472 arana_hilo
+C 0x9473 la columna, en puntos
+C 0x947A una raya de arriba abajo
+C 0x947D un sprite
+C 0x9480 blanco
+C 0x9482 desde el borde
+C 0x9484 la pinta
+C 0x948C y otra debajo
+C 0x9495 la fila
+C 0x949B figuras 29 y 2A
+C 0x949D sin espejo
+C 0x94A2 tocarla quita dos
+C 0x94A8 el resto del hilo, con letras
+C 0x94AA en medias filas
+L 0x94AD arana_mas_hilo
+C 0x94AD hasta la fila 4
+C 0x94B2 una fila mas arriba
+C 0x94B6 el dibujo 23: una raya
+C 0x94BC la letra avanza B: lo deja donde estaba
+L 0x94BF arana_hecha
+D 0x94C3 0x94FF resto_del_fuente Texto en ensamblador que se quedo en la memoria del ordenador donde se hizo: "ALL SPDE / LD HL,59 / LD A,6 / CALL SR / POP HL / POP DE / POP BC / DEC L / L". Es el de 0x9243-0x9252: SPDE es sprite_libre y SR, pinta_sprite
+D 0x94FF 0x9700 resto_de_memoria Lo que habia en esa memoria: ceros, FF y, de 0x9561 a 0x95F5, unas cuantas palabras. No lo lee nadie
+B 0x9700 ===== EL RUIDO DE LA PUERTA =====
+L 0x9700 ruido_de_puerta 3.072 puntos de un bit por el altavoz del teclado, sin el chip de sonido. Mientras suena no se hace nada mas
+C 0x9700 sin interrupciones: el tiempo lo da el propio bucle
+C 0x9701 la grabacion
+C 0x9704 384 bytes
+L 0x9707 ruido_byte
+C 0x9707 ocho puntos
+C 0x9709 el byte
+L 0x970B ruido_punto
+C 0x970B diez vueltas de espera
+L 0x970D ruido_espera
+C 0x9710 el bit de mas a la izquierda
+C 0x9712 a A, que estaba a cero
+C 0x9714 0 apaga el altavoz; 1 lo enciende
+C 0x9719 un byte menos
+C 0x971B hasta el final
+D 0x9720 0x9780 hueco Ceros
+D 0x9780 0x9900 grabacion_puerta 384 bytes, un bit por punto, empezando por el de mas peso
+F 0x9780 16
+B 0x9900 ===== TABLA DE SALTOS A LA BIBLIOTECA =====
+L 0x9900 s_multiplica No la llama nadie
+L 0x9903 s_divide
+L 0x9906 s_azar
+L 0x9909 s_texto
+L 0x990C s_letra
+L 0x990F s_figura
+L 0x9912 s_loseta
+L 0x9915 s_loseta_pequenia No la llama nadie
+L 0x9918 s_sprite
+L 0x991B s_postura
+L 0x991E s_borra_figura
+L 0x9921 s_borra_loseta
+L 0x9924 s_efecto
+L 0x9927 s_musica
+L 0x992A s_musica_cuadro
+L 0x992D multiplica HL = A por DE, bit a bit. No la llama nadie
+C 0x9930 ocho bits
+C 0x9932 DE a HL y al reves
+C 0x9933 el resultado
+L 0x9936 multiplica_bit
+C 0x9936 por dos
+C 0x9937 el bit de A
+C 0x993C lo suma
+L 0x993D multiplica_sigue
+L 0x9943 divide HL = HL / A, y A el resto
+C 0x9945 el resto
+C 0x9947 E, entre cuanto
+C 0x9948 el cociente
+C 0x994B 16 bits
+L 0x994D divide_bit
+C 0x994F el cociente, por dos
+C 0x9953 el bit de arriba de HL
+C 0x9954 al resto
+C 0x9957 cabe?
+C 0x995B lo que queda
+C 0x995C un 1 al cociente
+L 0x995D divide_sigue
+C 0x9962 el resto
+C 0x9963 el cociente
+L 0x9968 azar A, un numero de 0 a A - 1; Z si es 0
+C 0x9968 deja los registros como estaban
+C 0x996A la semilla
+C 0x996D 15625
+C 0x9970 semilla por 15625
+C 0x9973 menos 1
+C 0x9974 la guarda
+C 0x9977 el byte alto
+C 0x997B DE, entre cuanto
+C 0x997E azar 0:
+C 0x9981 pone la semilla a cero. No lo pide nadie
+L 0x9985 azar_reparte
+C 0x9985 por el byte alto de la semilla
+C 0x9988 la parte alta del resultado
+L 0x998C por_de HL = HL por DE, desenrollada
+C 0x998C BC, por cuanto
+C 0x9992 el byte alto de DE, si lo hay
+C 0x9996 el bajo
+L 0x9997 por_byte Ocho veces lo mismo
+C 0x9997 el resultado, por dos
+C 0x9998 el bit que toca
+C 0x999B lo suma
+L 0x999C por_byte_2
+L 0x99A1 por_byte_3
+L 0x99A6 por_byte_4
+L 0x99AB por_byte_5
+L 0x99B0 por_byte_6
+L 0x99B5 por_byte_7
+L 0x99BA por_byte_8
+B 0x99BF ===== PINTAR EN LA PANTALLA =====
+L 0x99BF texto Una lista de letreros: color, columna, media fila y letras
+C 0x99C1 para el inc de despues
+L 0x99C2 texto_letrero
+C 0x99C4 el color
+C 0x99C9 la columna
+C 0x99CB la media fila
+L 0x99CE texto_letra
+C 0x99CE la letra
+C 0x99D5 la pinta y avanza B
+C 0x99D9 C2: otro letrero
+C 0x99DC C2
+C 0x99DE B5: el final
+L 0x99E5 pinta_letra L la letra, A el color, B la columna y C la fila, en medias filas de cuatro puntos. Avanza B
+C 0x99EA por ocho
+C 0x99ED 0xB000 es la del espacio (20)
+C 0x99F1 la fila, entera
+C 0x99F4 la columna, por ocho
+C 0x99FB cae en media fila?
+C 0x9A00 no: los ocho bytes de golpe
+C 0x9A07 los colores estan 0x2000 mas alla
+C 0x9A09 ocho bytes
+C 0x9A0D del mismo color
+L 0x9A12 letra_a_medias Cuatro filas en una casilla y cuatro en la de debajo
+C 0x9A12 empieza en la linea 4
+C 0x9A18 la mitad de arriba
+C 0x9A21 la casilla de debajo
+C 0x9A25 la otra mitad de la letra
+C 0x9A2A la mitad de abajo
+C 0x9A2E los colores
+C 0x9A34 los de arriba
+C 0x9A37 y los de abajo
+L 0x9A41 letra_pintada
+C 0x9A45 una columna a la derecha
+L 0x9A47 pinta_figura A la figura, B la columna y C la fila: 24 x 32
+C 0x9A4B por 192:
+C 0x9A4E por 64
+C 0x9A56 por 128
+C 0x9A57 y la suma
+C 0x9A58 las figuras
+C 0x9A5C mirando al otro lado?
+C 0x9A60 le da la vuelta en 0xF280
+C 0x9A63 la fila
+C 0x9A64 la columna, por ocho
+C 0x9A6B cuatro filas de patrones y cuatro de colores
+L 0x9A6E figura_fila
+C 0x9A70 tres casillas
+C 0x9A78 la fila de debajo
+C 0x9A7B los 24 siguientes
+C 0x9A7F tras la cuarta,
+C 0x9A85 los colores, desde la primera fila
+L 0x9A87 figura_sigue
+L 0x9A8C recupera_todo El final de cinco rutinas
+L 0x9A91 pinta_loseta A la loseta, B la columna y C la fila: 16 x 16
+C 0x9A98 por 64
+C 0x9A9E las losetas
+C 0x9AA6 le da la vuelta
+C 0x9AA9 la fila
+C 0x9AAA la columna, por ocho
+C 0x9AB1 dos veces: patrones y colores
+L 0x9AB3 loseta_mitad
+C 0x9AB5 dos casillas
+C 0x9ABD la fila de debajo
+C 0x9ABF los 16 siguientes
+C 0x9AD0 ya van los colores?
+C 0x9AD5 los colores
+L 0x9ADC pinta_loseta_pequenia No la llama nadie: 8 x 8, 16 bytes cada una desde 0xA000. Alli ahora hay codigo
+C 0x9AE3 por 16
+C 0x9AE7 donde estaban
+C 0x9AEF le da la vuelta
+C 0x9AFD los ocho de patron
+C 0x9B04 los colores
+C 0x9B07 los ocho de color
+L 0x9B11 pinta_sprite E el sprite, A el color, B la X, C la Y y HL el dibujo
+C 0x9B16 el VDP pinta una linea mas abajo
+C 0x9B17 cuatro bytes por sprite
+C 0x9B1C el ultimo byte: el color
+C 0x9B20 A el color
+C 0x9B23 el numero de patron es el del sprite, por cuatro
+C 0x9B28 la X
+C 0x9B2D la Y
+C 0x9B33 color 0: no se ve, y
+C 0x9B35 no hace falta el dibujo
+C 0x9B38 por 32
+C 0x9B3D los dibujos de los sprites
+C 0x9B45 le da la vuelta
+C 0x9B48 32 bytes por sprite
+C 0x9B55 la tabla de dibujos
+C 0x9B5D solo hay en la VRAM los que se estan usando
+L 0x9B63 pinta_postura HL la postura, B la X, C la Y; con Z, Jackie sin gorra
+C 0x9B67 por 32
+C 0x9B6D las posturas
+C 0x9B75 cuanto se corre la cabeza en X
+C 0x9B7A en espejo: 7 menos eso
+L 0x9B7D postura_cabeza
+C 0x9B80 y en Y
+C 0x9B81 menos 5
+C 0x9B87 el dibujo 0
+C 0x9B8D con gorra, el 2F
+L 0x9B8F postura_cabeza_pinta
+C 0x9B8F sprite 1
+C 0x9B92 azul: el pelo o la gorra
+C 0x9B97 el sprite 2 y el dibujo siguiente
+C 0x9B99 carne: la cara
+C 0x9BA0 salta los dos bytes que sobran
+L 0x9BA2 postura_pieza Cuatro bytes: X, Y, color y dibujo
+C 0x9BA8 la X de la pieza
+C 0x9BAB en espejo: 7 menos eso
+L 0x9BAE postura_pieza_y
+C 0x9BB0 la Y
+C 0x9BB3 C1: esta pieza no va
+C 0x9BB7 fuera de la pantalla
+L 0x9BB9 postura_pieza_color
+C 0x9BBA el color
+C 0x9BBC 9 quiere decir
+C 0x9BC1 el del traje
+L 0x9BC4 postura_pieza_pinta
+C 0x9BC5 el dibujo
+C 0x9BD0 FF: se acabo
+D 0x9BD8 0x9D98 posturas 14 de 32 bytes: donde va la cabeza (X, Y y dos ceros) y hasta siete piezas (X, Y, color, dibujo). 0 a 2 andar de lado; 1 y 3 andar hacia el fondo; 4 el salto; 5 la patada en el aire; 7 a 9 las patadas; 8 en guardia; 10 y 11 los punetazos; 12 colgado; 13 el golpe contra la pared. La 6 no la pide nadie
+F 0x9BD8 4,4,4,4,4,4,4,4
+B 0x9D98 ===== DAR LA VUELTA A UN DIBUJO =====
+L 0x9D98 espejo_figura Deja la figura, del reves, en 0xF280
+C 0x9D9A la tercera casilla
+C 0x9D9D cuatro filas
+L 0x9D9F espejo_figura_fila
+C 0x9D9F la primera va a la tercera
+C 0x9DA2 16 atras
+C 0x9DA9 16 atras: la tercera, a la primera
+C 0x9DB0 la fila de debajo
+C 0x9DB8 los colores, igual pero sin darles la vuelta
+L 0x9DBA espejo_figura_colores
+C 0x9DBA ocho bytes
+C 0x9DC1 16 atras
+C 0x9DCC 16 atras
+C 0x9DD7 la fila de debajo
+C 0x9DE0 la copia
+L 0x9DE4 espejo_loseta Lo mismo con una de 16 x 16
+C 0x9DE6 la segunda casilla
+C 0x9DEC 16 atras
+C 0x9DF3 la fila de debajo
+C 0x9DFA 16 atras
+C 0x9E01 los colores
+C 0x9E0C 16 atras
+C 0x9E17 la fila de debajo
+C 0x9E22 16 atras
+C 0x9E2D la copia
+L 0x9E31 espejo_loseta_pequenia Solo la llama 0x9ADC
+C 0x9E33 la copia
+C 0x9E39 los colores
+C 0x9E3F la copia
+L 0x9E44 espejo_sprite
+C 0x9E46 la mitad izquierda va a la derecha
+C 0x9E49 ocho lineas
+C 0x9E4C y otras ocho
+C 0x9E4F la mitad derecha, a la izquierda
+C 0x9E5A la copia
+L 0x9E5E espejo_casilla Ocho bytes, cada uno con los bits al reves
+C 0x9E5F ocho lineas
+L 0x9E61 espejo_linea
+C 0x9E63 sale un bit por la izquierda
+C 0x9E65 y entra por la derecha
+C 0x9E7B la linea del reves
+B 0x9E82 ===== BORRAR =====
+L 0x9E82 borra_figura B la columna y C la fila: 24 x 32 a cero
+C 0x9E82 pasa B y C al otro juego de registros
+C 0x9E86 la fila
+C 0x9E88 la columna
+C 0x9E89 por ocho
+C 0x9E90 primero los colores: nada que ver
+C 0x9E93 tres casillas, cuatro filas
+C 0x9EB1 y luego los patrones
+C 0x9EB3 otra vez las cuatro filas
+L 0x9ED3 borra_loseta 16 x 16 a cero
+C 0x9ED3 pasa B y C
+C 0x9ED7 la fila
+C 0x9ED9 la columna
+C 0x9EDA por ocho
+C 0x9EE1 los colores
+C 0x9EE4 dos casillas, dos filas
+C 0x9EF3 los patrones
+B 0x9F05 ===== EFECTOS DE SONIDO =====
+L 0x9F05 efecto A de 0 a 8: escribe de golpe los registros 4 a 13 del PSG. Usa la tercera voz
+C 0x9F07 por diez
+C 0x9F0F la tabla
+C 0x9F13 desde el registro 4
+L 0x9F15 efecto_registro
+C 0x9F17 lo escribe
+C 0x9F1B hasta el 15
+D 0x9F22 0x9F7C efectos Diez bytes cada uno: periodo de la tercera voz (2), del ruido, mezclador, volumen de las tres, periodo de la envolvente (2) y su forma. Se usan el 0 golpe al aire, 1 golpe dado, 5 recibido y 6 coger algo; el 2, el 3, el 4, el 7 y el 8 no los pide nadie
+F 0x9F22 10
+B 0x9F7C ===== LA MUSICA =====
+B 0x9F7C 0xF080 a donde seguir al acabar un trozo; F082 cual suena; F083 cuantas veces se dobla el periodo; F084 cada cuantos cuadros; F088 a F08A los volumenes.
+B 0x9F7C 0xF08B, F08F y F093: las tres voces, cuatro bytes cada una: por donde va, el periodo y lo que le queda.
+L 0x9F7C musica A de 0 a 4. La 0 no acaba nunca y solo usa dos voces: la tercera es de los efectos
+C 0x9F7C apunta cual
+C 0x9F80 la de la partida
+C 0x9F82 la de empezar
+C 0x9F88 la de perder
+C 0x9F8E la de acabar un edificio
+C 0x9F94 la del titulo
+L 0x9F97 musica_una_vez
+C 0x9F97 vuelve cuando se acabe
+C 0x9F9A ret
+C 0x9F9C el gancho, fuera: es lo que mira espera_musica
+L 0x9FA0 musica_partida Doce trozos seguidos, y otra vez
+C 0x9FA0 la introduccion
+C 0x9FA3 suena; sigue aqui cuando acabe
+C 0x9FA6 el tema
+C 0x9FAC otra vez
+C 0x9FB2 y otra
+C 0x9FB8 y otra
+C 0x9FBE el puente
+C 0x9FC4 el tema, cuatro veces mas
+C 0x9FDC el puente
+C 0x9FE2 y el redoble
+C 0x9FE8 desde el principio
+L 0x9FEA empieza_trozo HL el trozo. Guarda a donde volver y no vuelve: sale al juego; la interrupcion salta alli cuando acabe
+C 0x9FEA la direccion de vuelta
+C 0x9FEB a la RAM: el `ret` de abajo sale de musica, no de aqui
+C 0x9FEF la cuenta
+C 0x9FF3 cada cuantos cuadros avanza
+C 0x9FF8 cuantas veces se dobla el periodo
+C 0x9FFD el volumen de la primera voz
+C 0xA002 el de la segunda
+C 0xA007 el de la tercera
+C 0xA00C la primera voz
+C 0xA00F la busca hasta su FF
+C 0xA012 la segunda
+C 0xA018 la tercera
+C 0xA01E carga la primera nota de cada una
+C 0xA02C suena la primera voz
+C 0xA02F la segunda
+C 0xA037 la de la partida
+C 0xA03A no toca la tercera
+C 0xA03C el mezclador: tonos en las tres voces
+C 0xA043 la tercera
+L 0xA04B carga_nota (HL) apunta a la nota: copia el periodo y la duracion detras
+C 0xA04F el periodo
+C 0xA053 la duracion
+L 0xA057 pasa_voz HL, detras del FF
+C 0xA059 FF
+L 0xA05E musica_cuadro Desde la interrupcion
+C 0xA05E el gancho
+C 0xA061 quitado: no hay musica
+C 0xA064 cada cuantos cuadros
+C 0xA06C ha llegado?
+C 0xA06D todavia no
+C 0xA070 repite el periodo de la primera voz
+C 0xA07B seis menos
+C 0xA080 todavia dura
+C 0xA082 la nota siguiente
+C 0xA088 FF:
+C 0xA08A se acabo el trozo. Solo mira la primera voz
+C 0xA093 la carga
+C 0xA09B suena
+L 0xA09E musica_voz_2
+C 0xA0A9 seis menos
+C 0xA0B0 la nota siguiente
+C 0xA0C3 suena
+L 0xA0C6 musica_voz_3
+C 0xA0C6 la de la partida
+C 0xA0C9 no la usa
+C 0xA0CB el mezclador: tonos en las tres voces
+C 0xA0DD seis menos
+C 0xA0E3 la nota siguiente
+L 0xA0F6 suena_voz A el periodo, D el registro (0, 2 o 4)
+C 0xA0F9 cuantas veces se dobla
+C 0xA0FF por dos
+L 0xA0FF periodo_doble
+L 0xA103 periodo_puesto
+C 0xA105 los ocho bits bajos
+C 0xA10A los altos
+C 0xA10F el mezclador como este:
+C 0xA112 respeta el tono y el ruido de la tercera voz
+C 0xA114 tono en las dos primeras y sin ruido
+C 0xA11C la voz
+C 0xA11F su volumen, en F088, F089 o F08A
+C 0xA124 registro 8, 9 o 10
+C 0xA127 lo escribe
+L 0xA12A trozo_acabado
+C 0xA12A volumen de la primera voz
+C 0xA12C a cero
+C 0xA132 el de la segunda
+C 0xA138 en la de la partida, la tercera es de los efectos
+C 0xA13D el de la tercera
+L 0xA140 trozo_siguiente
+C 0xA143 sigue detras del `call empieza_trozo` que lo puso
+D 0xA144 0xA19C trozo_introduccion Cada cuantos cuadros, veces que se dobla el periodo, tres volumenes y tres voces de parejas (periodo, duracion) acabadas en FF. La duracion se gasta de seis en seis
+D 0xA19C 0xA1E2 trozo_tema
+D 0xA1E2 0xA232 trozo_puente La segunda voz es mas larga que las otras: el trozo acaba con la primera
+D 0xA232 0xA25E trozo_redoble
+D 0xA25E 0xA2D4 musica_empezar
+D 0xA2D4 0xA350 musica_perder
+D 0xA350 0xA4E0 musica_edificio_acabado
+D 0xA4E0 0xA585 musica_titulo
+D 0xA585 0xA600 hueco Ceros
+B 0xA600 ===== LOS PLANOS Y LOS DIBUJOS =====
+D 0xA600 0xA780 edificios Seis de 64 bytes: las dos puntas del atajo (sala, planta, sala, planta; ceros si no hay) y las salas, nueve por planta desde la de abajo. Bits 7 izquierda, 6 sube, 5 baja, 4 derecha; los cuatro bajos, la cosa: 0 cuerda, 1 botas, 2 protector, 3 guantes, 4 llave, 5 collar, 6 anillo, 9 nada
+F 0xA600 4,9,9,9,9,9,15,4,9,9,9,9,9,15,4,9,9,9,9,9,15,4,9,9,9,9,9,15,4,9,9,9,9,9,15,4,9,9,9,9,9,15
+D 0xA780 0xA800 hueco Todo FF
+D 0xA800 0xAF40 losetas 29 dibujos de 16 x 16: 32 bytes de patrones y 32 de colores. 0 a 6 las cosas, 7 la gorra, 8 y 9 la regla, 0A y 0B el rotulo de PONYCA, 0C a 13 las paredes, 14 la bebida, 15 el cofre, 16 el cuadro de greca, 17 a 19 el tejado, 1A una esquina que nadie pide, 1B la flecha, 1C la argolla del techo
+F 0xA800 16
+D 0xAF40 0xAF80 hueco Ceros
+D 0xAF80 0xB000 hueco Todo FF
+D 0xB000 0xB200 letras 64 de 8 x 8, del espacio a la 5F: cifras, letras, (c) en la [, y de la \ a la _ los trozos de la barra
+F 0xB000 8
+D 0xB200 0xBA00 sprites 64 de 16 x 16. 00-2D las piezas de Jackie, 2E la estrella del golpe, 2F y 30 la cabeza con gorra, 31 a 34 flechas, 35 el hilo, 36 la sombra, 37 a 3A Jackie cayendo, 3B a 3F brazos, piernas y baston de los enemigos
+F 0xB200 16
+D 0xBA00 0xBFA0 rotulo THE POLICE STORY: diez filas de 18 casillas
+F 0xBA00 8
+D 0xBFA0 0xC000 resto_de_disco "MSXDOS  SYS" y ceros: un nombre de fichero como los escribe el directorio de un disquete de MSX-DOS. No lo lee nadie
+C 0x8129 la fila, a medias casillas
+C 0x812E lo que falta, en pasos
+C 0x8142 lo que falta, en filas de 4 puntos
+C 0x8235 de 0 a 9
+C 0x8248 0xF040: el juego espera a que llegue a 6
+C 0x826A ya puede entrar
+C 0x828D la Y
+C 0x8299 el espejo
+C 0x82AC HL, la postura
+C 0x82B5 y por cuatro
+C 0x82BC hacia donde mira
+C 0x82CA vuelve a dibujar del derecho
+C 0x8305 la direccion de la demostracion
+C 0x830F apretada: esa
+C 0x8315 idem
+C 0x832A no salta
+C 0x8333 apretada
+C 0x833A apretada
+C 0x834F no pega
+C 0x835C apretado
+C 0x8363 apretado
+C 0x8371 lee por leer: solo gasta tiempo
+C 0x83A1 las dos ultimas
+C 0x83B7 HL, el numero de la letra
+C 0x83C3 el tope
+C 0x83CD se queda con el
+C 0x83D2 lo que habia mas A
+C 0x83E1 los puntos nuevos
+C 0x83F7 los pinta
+C 0x8400 lo pinta
+C 0x8413 A, por donde va la barra
+C 0x842D uno de los trozos 5C, 5D o 5E
+C 0x8440 borra una casilla
+C 0x844C A, la cosa; empieza por la cuerda
+C 0x8463 dos columnas mas
+C 0x847A la fila del tejado
+C 0x848A la segunda
+C 0x848F la tercera
+C 0x8495 el borde
+C 0x84A0 el segundo
+C 0x84A5 el tercero
+C 0x84AA el cuarto
+C 0x84B8 la fila siguiente
+C 0x84C1 la argolla
+C 0x84C9 columna 14, fila 1
+C 0x84DF dos filas mas abajo
+C 0x84F0 quita el espejo
+C 0x84F6 a la izquierda, columna 2
+C 0x84FD a la derecha, columna 28
+C 0x8502 quita el espejo
+C 0x8504 dos filas mas abajo
+C 0x8506 el trozo siguiente
+C 0x8513 y avanza una columna
+C 0x8535 el color de la sala
+C 0x8540 la cola, en la columna 4
+C 0x8546 el cuerpo, en la 7
+C 0x854C en la 10
+C 0x8567 D y E, lo que se le va a anadir
+C 0x8572 a los cuatro bits altos
+C 0x8576 D, para la letra
+C 0x8580 E, para el papel
+C 0x8582 lo que ya tenia
+C 0x8583 y lo que le faltaba
+C 0x8597 la pinta
+C 0x85AF la escribe
+C 0x85BC la media fila de la planta mas alta
+C 0x85C9 la sala siguiente
+C 0x85D1 lo pinta
+C 0x85D4 dos medias filas: la planta de debajo
+C 0x85DE el trozo de abajo
+C 0x85E9 los escribe
+C 0x85FA los que hay en el atico
+C 0x8614 los que van a salir
+C 0x8629 desde 1
+C 0x8640 20
+C 0x8647 B guarda la columna
+C 0x8648 la columna, en su sitio
+C 0x8661 8
+C 0x8666 de 1 a 8
+C 0x8679 el reloj, en su sitio
+C 0x8687 el byte de su tipo
+C 0x868B sus golpes
+C 0x868D en su sitio
+C 0x86A6 0xF000
+C 0x86AC 0xF008
+C 0x86B0 dibuja sin espejo
+C 0x86CA la direccion de la demostracion
+C 0x86FF 144 bytes mas
+C 0x8706 la fila de abajo
+C 0x8727 0xF046
+C 0x8751 0xF024
+C 0x875C todavia sin saltar?
+C 0x8770 0xF046
+C 0x8774 sube y luego baja
+C 0x877A el paso 30
+C 0x878D la partida siguiente se juega sola
+C 0x8795 mientras se espera, la pantalla esta apagada
+C 0x879C 0xF016
+C 0x87AA 0xF020
+C 0x87B0 planta y sala
+C 0x87BA 0xF024
+C 0x87BF la Y
+C 0x87C3 0: mira a la derecha
+C 0x87CF no llega por el agujero
+C 0x87D5 por si se le cae
+C 0x87DB bit 7: la gorra
+C 0x87F2 el turno, la altura y las cosas de la sala, a cero
+C 0x8800 por 64
+C 0x8809 el plano de este edificio
+C 0x880B 0xF02E
+C 0x8810 0xF02D
+C 0x8815 0xF030
+C 0x881A 0xF02F
+C 0x8823 DE, la sala
+C 0x882C por ocho, y una mas
+C 0x8830 el principio de la planta
+C 0x8831 y la sala
+C 0x885E la fila en F050 y la columna en F051
+C 0x8868 por cinco
+C 0x886D 0xF042
+C 0x8874 las que hay
+C 0x887F 0xF04C distinto de cero
+C 0x8884 9F: izquierda, derecha y sin nada
+C 0x8889 0xF04F
+C 0x88A4 menos altura
+C 0x88A9 con su sombra
+C 0x88B4 para que siga cayendo por su cuenta
+C 0x88C2 bit 7
+C 0x88CA F029 la planta, F02A la sala
+C 0x88FF bit 7
+C 0x890D y la planta
+C 0x8910 la misma planta?
+C 0x8929 0xF028
+C 0x892F 0xF02B la fila, F02C la columna
+C 0x8935 suena
+C 0x895C que era
+C 0x8963 la bebida?
+C 0x8969 sin pasar del tope
+C 0x897D un sitio mas
+C 0x8985 con las que tenia
+C 0x898B suena
+C 0x8990 0xF04F
+C 0x899A 0xF041: da la vuelta en 256
+C 0x89A0 0xF04A
+C 0x89A8 0, 1, 2, 1
+C 0x89BE 48
+C 0x89C1 la media fila
+C 0x89D2 en el plano
+C 0x89E1 en medio de la pantalla
+C 0x8A00 encima del letrero
+C 0x8A0E jp
+C 0x8A28 0xF028
+C 0x8A6D la izquierda
+C 0x8A72 y la derecha
+C 0x8A85 solo si hay salida
+C 0x8A94 solo si hay
+C 0x8A98 sin espejo
+C 0x8AA9 solo si sube
+C 0x8AB2 solo si baja
+C 0x8AD7 paso 52
+C 0x8ADE 0xF022
+C 0x8AFA en la media fila 20
+C 0x8B03 el edificio acabado
+C 0x8B08 mientras suena no pasa nada mas
+C 0x8B10 5000 puntos si lo lleva
+C 0x8B15 otros 5000
+C 0x8B1A suena otra vez
+C 0x8B25 0xF018
+C 0x8B28 la barra nueva
+C 0x8B2E parado
+C 0x8B39 no
+C 0x8B3F todos los bits menos ese
+C 0x8B4C y al marcador
+C 0x8B5F paso 6
+C 0x8B66 0xF022
+C 0x8B6C la X
+C 0x8B7A las dos de una vez
+C 0x8B82 0xF021
+C 0x8B93 las dos de una vez
+C 0x8B9B 0xF021
+C 0x8BB3 uno menos o dos mas
+C 0x8BB4 no para hasta salirse por abajo
+C 0x8BC1 C la Y, B la X
+C 0x8BC6 de pasos a puntos
+C 0x8BD2 lo pinta
+C 0x8BD9 lo pinta
+C 0x8BE4 lo pinta
+C 0x8BEF lo pinta
+C 0x8BF6 color 0
+C 0x8C01 en rojo
+C 0x8C06 una vez
+C 0x8C10 empieza de nuevo
+C 0x8C1E C9: si
+C 0x8C22 en total, cuatro veces
+C 0x8C41 las dos cosas
+C 0x8C4A FF: el impulso justo antes de empezar a bajar
+C 0x8C7D la direccion con la que sale volando
+C 0x8C8A la sala
+C 0x8C90 y la planta
+C 0x8C97 planta y sala nuevas
+C 0x8C9B 35 veces
+C 0x8CA2 0xF045
+C 0x8CB3 0xF031
+C 0x8CC2 y la planta
+C 0x8CC9 planta y sala nuevas
+C 0x8CE0 la X que tendria
+C 0x8CE9 vale
+C 0x8CF2 la Y que tendria
+C 0x8CFB vale
+C 0x8D03 el sitio nuevo
+C 0x8D07 y el paso, girado o no
+C 0x8D11 con su sombra
+C 0x8D20 0xF025
+C 0x8D2B 0xF046
+C 0x8D32 0xF045
+C 0x8D43 0xF047
+C 0x8D48 con su sombra; y luego mira si ha dado a alguien
+C 0x8D5C 0xF047
+C 0x8D7F 0xF041: la vuelta que se salta
+C 0x8D88 1 o 2
+C 0x8D8F una vuelta la 10 y otra la 11
+C 0x8DAB donde esta
+C 0x8DB6 la X que tendria
+C 0x8DBF 0xF024
+C 0x8DC3 0xF027
+C 0x8DC8 la Y que tendria
+C 0x8DD1 0xF023
+C 0x8DD5 0xF026
+C 0x8DF9 los dos pasos, a cero
+C 0x8E20 C la Y, B la X
+C 0x8E2A C, la fila del golpe
+C 0x8E34 B, la columna del golpe
+C 0x8E45 multiplo de ocho
+C 0x8E7B el sonido 1
+C 0x8EA5 el principio del registro
+C 0x8EAB ya no se le puede dar ni pega
+C 0x8ECE esos bits
+C 0x8ED4 0, 1 o 2
+C 0x8F21 mas o menos dos
+C 0x8F29 la X
+C 0x8F2D mas o menos seis
+C 0x8F35 0, 1 o 2
+C 0x8F6E 0xF028: sin la gorra, las cosas no sirven
+C 0x8F9A lo que falta
+C 0x8FAA la columna que tendria
+C 0x8FAF no cabe
+C 0x8FB1 la fila que tendria
+C 0x8FB6 no cabe
+C 0x8FC2 lo que iba a un lado, al otro
+C 0x8FCD salta por encima
+C 0x8FCE de casillas a pasos
+C 0x8FD0 la X
+C 0x8FD9 y la fila
+C 0x8FDB la Y
+C 0x8FED las dos cosas
+C 0x8FF3 la que habia
+C 0x8FFB si llega a 0, 0x8BA1 acaba la partida
+C 0x9000 el sonido 5
+C 0x9004 sin espejo
+C 0x9013 D, el paso en X
+C 0x901A E, el paso en Y
+C 0x904D no: sigue buscandola
+C 0x9069 B, en puntos
+C 0x906F C, en puntos
+C 0x9080 0xF04E
+C 0x9094 ninguno
+C 0x90C6 la fila 8
+C 0x90CB y la 12
+C 0x90D1 la figura 2B
+C 0x90E1 una mas abajo
+C 0x90F5 sin espejo
+C 0x910E con 0 se abren las salidas
+C 0x9123 la figura cayendo
+C 0x912D sin espejo
+C 0x9136 0xF04D, para no perderlo
+C 0x917F lo guarda
+C 0x9194 mas la primera figura del tipo
+C 0x9195 la pinta
+C 0x919A mira si le toca
+C 0x91A8 cabe?
+C 0x91AB no: la vuelta
+C 0x91CA 0 a 19
+C 0x91D0 cabe?
+C 0x91D3 no: la vuelta
+C 0x91E8 lo pinta
+C 0x9201 y mira si le da
+C 0x9210 lo pinta
+C 0x9229 cabe?
+C 0x922C no: la vuelta
+C 0x923A 0xF002
+C 0x9240 en puntos
+C 0x924B la pinta aparte: la figura no la trae
+C 0x9272 y mira si le da
+C 0x9278 ataca?
+C 0x928C lo pinta
+C 0x9291 mira si le toca
+C 0x929F 0 a 19
+C 0x92A2 otro rumbo
+C 0x92A5 cabe?
+C 0x92A8 no: la vuelta
+C 0x92BD lo pinta
+C 0x92D5 y mira si le da
+C 0x92DB ataca?
+C 0x92F5 lo pinta
+C 0x92FA mira si le toca
+C 0x930B 0 a 9
+C 0x9311 cabe?
+C 0x9314 no: la vuelta
+C 0x932F lo pinta
+C 0x9344 y mira si le da
+C 0x934A ataca?
+C 0x935A lo pinta
+C 0x936C 0 a 19
+C 0x936F otro rumbo
+C 0x9372 cabe?
+C 0x9375 no: la vuelta
+C 0x93A1 lo pinta
+C 0x93B6 y mira si le da
+C 0x93BC ataca?
+C 0x93D3 lo pinta
+C 0x93D8 mira si le toca
+C 0x9408 no: la vuelta
+C 0x941C D al reves: la figura mira al otro lado
+C 0x942F 0 a 9
+C 0x9432 otro rumbo
+C 0x9435 cabe?
+C 0x9438 no: la vuelta
+C 0x9453 -1, 0 o 1
+C 0x9454 el paso en Y
+C 0x9460 0 a 19
+C 0x948E el segundo
+C 0x949F la pinta
+C 0x94A5 mira si le toca
+C 0x94B3 y el papel, transparente
+C 0x94B9 pinta la raya
+C 0x9717 los ocho puntos
+C 0x971E fin del ruido
+C 0x9951 mas el acarreo de antes
+C 0x9964 HL, el cociente
+C 0x9978 HL, el byte alto
+C 0x9989 los registros de quien llama
+C 0x9993 si no, solo el bajo
+C 0x99C5 0xF004
+C 0x99D2 el color
+C 0x99F0 la direccion de la letra
+C 0x99F2 de media fila a fila
+C 0x9A24 la fila siguiente menos cuatro
+C 0x9A29 sus lineas 4 a 7
+C 0x9A3A la fila siguiente
+C 0x9A5B la figura
+C 0x9A66 y otro doble
+C 0x9AA1 la loseta
+C 0x9AD7 ya solo queda una vez
+C 0x9AEA la que toca
+C 0x9B1F la tabla de atributos
+C 0x9B40 el dibujo
+C 0x9B58 0x3800
+C 0x9B70 la postura
+C 0x9B94 lo pinta
+C 0x9B9B lo pinta
+C 0x9BC9 lo pinta
+C 0x9DA6 la segunda, a la segunda
+C 0x9DAD y la tercera
+C 0x9DBE la primera, a la tercera
+C 0x9DC9 la segunda, a la segunda
+C 0x9DD4 la tercera, a la primera
+C 0x9DE9 arriba a la izquierda
+C 0x9DF0 arriba a la derecha
+C 0x9DF7 abajo a la izquierda
+C 0x9DFE abajo a la derecha
+C 0x9E45 DE, el dibujo
+C 0x9E53 ocho lineas
+C 0x9E56 y las otras ocho
+C 0x9E61 la linea
+C 0x9E7D la siguiente
+C 0x9E85 al otro juego
+C 0x9E99 una fila mas abajo
+C 0x9EA1 otra
+C 0x9EA9 y la ultima
+C 0x9ED1 los registros de quien llama
+C 0x9ED6 al otro juego
+C 0x9EEA la segunda fila
+C 0x9F03 los registros de quien llama
+C 0x9F06 el otro juego de registros
+C 0x9F12 el efecto
+C 0x9F15 el valor
+C 0x9FCD otra
+C 0x9FD3 otra
+C 0x9FD9 y la cuarta
+C 0x9FDF suena
+C 0x9FE5 y se repite todo
+C 0x9FF4 0xF084
+C 0x9FF9 0xF083
+C 0x9FFE 0xF088
+C 0xA021 la segunda
+C 0xA024 la tercera
+C 0xA03B vuelve a quien llamo a musica
+C 0xA0B5 0xF08F
+C 0xA0BB la carga
+C 0xA0CA listo
+C 0xA0D7 repite el periodo
+C 0xA0E2 todavia dura
+C 0xA0EE la carga
+C 0xA121 0xF088 y siguientes

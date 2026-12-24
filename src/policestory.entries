@@ -1,0 +1,11 @@
+# Puntos de entrada que el trazado NO puede deducir solo.
+0x401e   # INIT, en la cabecera del cartucho (0x4002)
+0x8244   # gancho H.TIMI: 0x825F-0x8267 escribe "jp 8244" en 0xFD9F
+0x992a   # jp A05E: a donde salta 0x824A desde el gancho
+0x811b   # la misma cuenta que 0x8126 con B y C en puntos; acaba en `jr 812B`. No la llama nadie
+0x8272   # `ld a,(F041)` delante de 0x8275. No la llama nadie
+0x8f73   # la misma cuenta que 0x8F7E con B y C en puntos; acaba en `jr 8F83`. No la llama nadie
+0x9900   # jp 992D: la primera entrada de la tabla de saltos 0x9900-0x992C. No la llama nadie
+0x9915   # jp 9ADC, una entrada mas de la tabla. No la llama nadie
+0x992d   # HL = A por DE, bit a bit. Solo la llama 0x9900, que no llama nadie
+0x9e31   # espejo de 8 bytes: solo lo llama 0x9ADC, que no llama nadie
